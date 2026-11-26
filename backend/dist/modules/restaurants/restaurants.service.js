@@ -213,7 +213,7 @@ let RestaurantsService = class RestaurantsService {
     async getPublicInfo(id) {
         const restaurant = await this.restaurantModel
             .findById(id)
-            .select('name logo address phone email gst_no vat_no cr_number receipt_header_note taxEnabled taxRate taxType vatEnabled vatRate vatType menuPdf organizationId isActive');
+            .select('name description logo address phone email gst_no vat_no cr_number receipt_header_note taxEnabled taxRate taxType vatEnabled vatRate vatType menuPdf organizationId isActive');
         if (!restaurant) {
             throw new common_1.NotFoundException('Restaurant not found');
         }

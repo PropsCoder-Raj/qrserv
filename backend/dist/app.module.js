@@ -29,6 +29,9 @@ const contact_module_1 = require("./modules/contact/contact.module");
 const withdraw_requests_module_1 = require("./modules/withdraw-requests/withdraw-requests.module");
 const coupons_module_1 = require("./modules/coupons/coupons.module");
 const analytics_module_1 = require("./modules/analytics/analytics.module");
+const notifications_module_1 = require("./modules/notifications/notifications.module");
+const waiter_calls_module_1 = require("./modules/waiter-calls/waiter-calls.module");
+const design_module_1 = require("./modules/design/design.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -61,6 +64,9 @@ exports.AppModule = AppModule = __decorate([
             withdraw_requests_module_1.WithdrawRequestsModule,
             coupons_module_1.CouponsModule,
             analytics_module_1.AnalyticsModule,
+            notifications_module_1.NotificationsModule,
+            waiter_calls_module_1.WaiterCallsModule,
+            design_module_1.DesignModule,
         ],
         providers: [
             {
