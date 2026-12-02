@@ -46,6 +46,7 @@ export default function Menu() {
     setCartOrderType,
     setTaxInfo,
     setPaymentGatewayInfo,
+    setShowOnlyMenuItemsInfo,
     syncMenuPrices,
   } = useCart();
   const [menu, setMenu] = useState([]);
@@ -69,6 +70,7 @@ export default function Menu() {
   const [tableNumber, setTableNumber] = useState('');
   const [tableCapacity, setTableCapacity] = useState(0);
   const [tableActive, setTableActive] = useState(true);
+  const [showOnlyMenuItems, setShowOnlyMenuItems] = useState(false);
   const [planStatus, setPlanStatus] = useState({
     checked: false,
     restaurantIsActive: true,
@@ -147,6 +149,9 @@ export default function Menu() {
         info.vat_no || '',
       );
       setPaymentGatewayInfo(info.isPaymentGatewayAllocated || false);
+      const menuOnly = Boolean(info.showOnlyMenuItems);
+      setShowOnlyMenuItems(menuOnly);
+      setShowOnlyMenuItemsInfo(menuOnly);
       setPlanStatus({
         checked: true,
         restaurantIsActive: info.restaurantIsActive !== false,
@@ -161,6 +166,8 @@ export default function Menu() {
           info.hasActivePlan,
       );
     } catch {
+      setShowOnlyMenuItems(false);
+      setShowOnlyMenuItemsInfo(false);
       setPlanStatus({
         checked: true,
         restaurantIsActive: false,
@@ -221,29 +228,37 @@ export default function Menu() {
     { value: 'dine_in', label: 'Dine In' },
   ];
 
-  const renderOrderTypeToggle = ({
-    containerClassName = '',
-    activeClassName = '',
-    idleClassName = '',
-  } = {}) => {
-    if (hasTable) return null;
+  // tone "dark" sits on the coloured banner; "light" sits on a surface and follows the theme colours.
+  const renderOrderTypeToggle = ({ tone = 'dark', containerClassName = '' } = {}) => {
+    if (hasTable || showOnlyMenuItems) return null;
+    const onLight = tone === 'light';
 
     return (
       <div
-        className={`inline-flex rounded-full bg-white/15 p-1 ${containerClassName}`.trim()}
+        role="group"
+        aria-label="Order type"
+        style={onLight ? { backgroundColor: 'var(--qr-border)' } : undefined}
+        className={`inline-flex rounded-full p-1 ${onLight ? '' : 'bg-white/15'} ${containerClassName}`.trim()}
       >
         {orderTypeOptions.map((option) => {
           const isActive = orderType === option.value;
+          const style = onLight
+            ? {
+                backgroundColor: isActive ? 'var(--qr-primary)' : 'transparent',
+                color: isActive ? '#FFFFFF' : 'var(--qr-text)',
+              }
+            : {
+                backgroundColor: isActive ? '#FFFFFF' : 'transparent',
+                color: isActive ? 'var(--qr-primary)' : 'rgba(255,255,255,0.85)',
+              };
           return (
             <button
               key={option.value}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setCartOrderType(option.value)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                isActive
-                  ? `bg-white text-primary shadow-sm ${activeClassName}`
-                  : `text-white/80 ${idleClassName}`
-              }`}
+              style={style}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${isActive ? 'shadow-sm' : ''}`}
             >
               {option.label}
             </button>
@@ -338,6 +353,7 @@ export default function Menu() {
       onSelectCategory={handleCategorySelect}
       filteredMenu={filteredMenu}
       sectionRefs={sectionRefs}
+      showOnlyMenuItems={showOnlyMenuItems}
     />
   );
 }

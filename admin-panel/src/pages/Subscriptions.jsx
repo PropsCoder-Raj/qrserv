@@ -24,6 +24,7 @@ const defaultForm = {
   discountValue: '',
   isPaymentGatewayAllocated: false,
   isMenuPdfEnabled: false,
+  showOnlyMenuItems: false,
   duration: '',
   offers: [],
   maxTables: 0,
@@ -131,6 +132,7 @@ export default function Subscriptions() {
       discountValue: s.discountValue ?? '',
       isPaymentGatewayAllocated: Boolean(s.isPaymentGatewayAllocated),
       isMenuPdfEnabled: Boolean(s.isMenuPdfEnabled),
+      showOnlyMenuItems: Boolean(s.showOnlyMenuItems),
       duration: s.duration,
       offers: Array.isArray(s.offers)
         ? s.offers.map((o) => ({
@@ -172,6 +174,7 @@ export default function Subscriptions() {
             : 0,
         isPaymentGatewayAllocated: Boolean(form.isPaymentGatewayAllocated),
         isMenuPdfEnabled: Boolean(form.isMenuPdfEnabled),
+        showOnlyMenuItems: Boolean(form.showOnlyMenuItems),
         duration: Number(form.duration),
         offers,
         maxTables: form.unlimitedTables ? 0 : Number(form.maxTables),
@@ -238,6 +241,15 @@ export default function Subscriptions() {
       render: (s) => (
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.isMenuPdfEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
           {s.isMenuPdfEnabled ? 'Enabled' : 'Disabled'}
+        </span>
+      ),
+    },
+    {
+      key: 'showOnlyMenuItems',
+      label: 'Customer Menu Only',
+      render: (s) => (
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.showOnlyMenuItems ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+          {s.showOnlyMenuItems ? 'Menu Only' : 'Full Ordering'}
         </span>
       ),
     },
@@ -544,6 +556,27 @@ export default function Subscriptions() {
               title="Toggle menu PDF access"
             >
               <span className={toggleDot(form.isMenuPdfEnabled)} />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between rounded-lg border border-stroke px-4 py-3">
+            <div>
+              <label className="block text-sm font-medium text-slate-700">Show Only Menu Items (Customer App)</label>
+              <p className="text-xs text-slate-500">Turn this on to show only menu items in the customer app and hide add-to-cart and cart options.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  showOnlyMenuItems: !form.showOnlyMenuItems,
+                })
+              }
+              className={toggleCls(form.showOnlyMenuItems)}
+              aria-pressed={form.showOnlyMenuItems}
+              title="Toggle menu-only mode in customer app"
+            >
+              <span className={toggleDot(form.showOnlyMenuItems)} />
             </button>
           </div>
 

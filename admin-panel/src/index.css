@@ -24,7 +24,6 @@
 }
 
 body {
-  font-family: var(--font-poppins);
   background-color: var(--color-body);
   color: #334155;
 }

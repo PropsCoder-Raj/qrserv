@@ -1,4 +1,5 @@
 import ClassicMenuTheme from './ClassicMenuTheme';
+import ArtisanMenuTheme from './ArtisanMenuTheme';
 
 /**
  * Modular theme dispatcher so additional themes (e.g. Modern, Minimal)
@@ -11,6 +12,14 @@ export default function StorefrontThemeRenderer({
   viewport = 'mobile',
 }) {
   switch (activeTheme) {
+    case 'artisan':
+      return (
+        <ArtisanMenuTheme
+          config={classicConfig}
+          restaurant={restaurant}
+          viewport={viewport}
+        />
+      );
     case 'classic':
     default:
       return (

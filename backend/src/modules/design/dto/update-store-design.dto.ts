@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsEnum,
   IsOptional,
+  IsString,
   Matches,
   ValidateNested,
 } from 'class-validator';
@@ -96,6 +97,30 @@ export class ClassicLayoutDto {
   showDescriptions?: boolean;
 }
 
+// Empty string clears the image; otherwise must be a path produced by the design asset upload endpoint.
+const DESIGN_ASSET_PATH_REGEX = /^(\/uploads\/design\/[a-fA-F0-9]{24}\/[\w-]+\.(png|jpe?g|webp))?$/i;
+const DESIGN_ASSET_PATH_MSG = 'Must be an uploaded design asset path or empty';
+
+export class ClassicBrandingDto {
+  @ApiPropertyOptional({ example: '/uploads/design/<restaurantId>/logo-1.png' })
+  @IsOptional()
+  @IsString()
+  @Matches(DESIGN_ASSET_PATH_REGEX, {
+    message: `logoUrl: ${DESIGN_ASSET_PATH_MSG}`,
+  })
+  logoUrl?: string;
+
+  @ApiPropertyOptional({
+    example: '/uploads/design/<restaurantId>/background-1.jpg',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(DESIGN_ASSET_PATH_REGEX, {
+    message: `backgroundImageUrl: ${DESIGN_ASSET_PATH_MSG}`,
+  })
+  backgroundImageUrl?: string;
+}
+
 export class ClassicConfigDto {
   @ApiPropertyOptional({ type: ClassicColorsDto })
   @IsOptional()
@@ -120,6 +145,12 @@ export class ClassicConfigDto {
   @ValidateNested()
   @Type(() => ClassicLayoutDto)
   layout?: ClassicLayoutDto;
+
+  @ApiPropertyOptional({ type: ClassicBrandingDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ClassicBrandingDto)
+  branding?: ClassicBrandingDto;
 }
 
 export class UpdateStoreDesignDto {

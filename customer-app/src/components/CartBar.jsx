@@ -5,8 +5,10 @@ import { useCart } from '../contexts/CartContext';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function CartBar({ buttonStyle }) {
-  const { totalItems, grandTotal } = useCart();
+  const { totalItems, grandTotal, showOnlyMenuItems } = useCart();
   const navigate = useNavigate();
+
+  if (showOnlyMenuItems) return null;
 
   return (
     <AnimatePresence>

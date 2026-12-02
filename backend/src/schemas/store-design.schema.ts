@@ -4,6 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export enum StoreTheme {
   CLASSIC = 'classic',
+  ARTISAN = 'artisan',
 }
 
 export enum DesignFontFamily {
@@ -128,6 +129,27 @@ export const ClassicLayoutConfigSchema =
   SchemaFactory.createForClass(ClassicLayoutConfig);
 
 @Schema({ _id: false })
+export class ClassicBrandingConfig {
+  @ApiProperty({
+    example: '/uploads/design/<restaurantId>/logo-1700000000000.png',
+    description: 'Uploaded storefront logo path (empty = use restaurant logo)',
+  })
+  @Prop({ default: '' })
+  logoUrl: string;
+
+  @ApiProperty({
+    example: '/uploads/design/<restaurantId>/background-1700000000000.jpg',
+    description: 'Uploaded storefront background image path',
+  })
+  @Prop({ default: '' })
+  backgroundImageUrl: string;
+}
+
+export const ClassicBrandingConfigSchema = SchemaFactory.createForClass(
+  ClassicBrandingConfig,
+);
+
+@Schema({ _id: false })
 export class ClassicThemeConfig {
   @ApiProperty({ type: ClassicColorsConfig })
   @Prop({ type: ClassicColorsConfigSchema, default: () => ({}) })
@@ -144,6 +166,10 @@ export class ClassicThemeConfig {
   @ApiProperty({ type: ClassicLayoutConfig })
   @Prop({ type: ClassicLayoutConfigSchema, default: () => ({}) })
   layout: ClassicLayoutConfig;
+
+  @ApiProperty({ type: ClassicBrandingConfig })
+  @Prop({ type: ClassicBrandingConfigSchema, default: () => ({}) })
+  branding: ClassicBrandingConfig;
 }
 
 export const ClassicThemeConfigSchema =

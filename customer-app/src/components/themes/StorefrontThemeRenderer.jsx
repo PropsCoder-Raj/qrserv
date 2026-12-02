@@ -1,4 +1,5 @@
 import ClassicMenuTheme from './ClassicMenuTheme';
+import ArtisanMenuTheme from './ArtisanMenuTheme';
 
 /**
  * Modular storefront theme dispatcher. Future themes (Modern, Minimal)
@@ -10,6 +11,8 @@ export default function StorefrontThemeRenderer({
   ...props
 }) {
   switch (activeTheme) {
+    case 'artisan':
+      return <ArtisanMenuTheme designConfig={classicConfig} {...props} />;
     case 'classic':
     default:
       return <ClassicMenuTheme designConfig={classicConfig} {...props} />;

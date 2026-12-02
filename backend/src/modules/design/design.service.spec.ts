@@ -209,6 +209,85 @@ describe('DesignService', () => {
     });
   });
 
+  describe('uploadAsset', () => {
+    const pngFile = {
+      mimetype: 'image/png',
+      buffer: Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        Buffer.alloc(16),
+      ]),
+    };
+    const superAdmin = { userId, role: Role.SUPER_ADMIN };
+
+    it('rejects files whose content does not match an allowed image type', async () => {
+      const { service } = createService();
+      await expect(
+        service.uploadAsset(
+          restaurantId,
+          'logo',
+          { mimetype: 'image/png', buffer: Buffer.from('<svg></svg>') },
+          superAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects svg uploads', async () => {
+      const { service } = createService();
+      await expect(
+        service.uploadAsset(
+          restaurantId,
+          'logo',
+          { mimetype: 'image/svg+xml', buffer: Buffer.from('<svg></svg>') },
+          superAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('stores a valid image and returns its public path', async () => {
+      const { service } = createService();
+      const writeSpy = jest
+        .spyOn(require('fs').promises, 'writeFile')
+        .mockResolvedValue(undefined);
+      const mkdirSpy = jest
+        .spyOn(require('fs').promises, 'mkdir')
+        .mockResolvedValue(undefined);
+
+      const result = await service.uploadAsset(
+        restaurantId,
+        'background',
+        pngFile,
+        superAdmin,
+      );
+
+      expect(result.url).toMatch(
+        new RegExp(`^/uploads/design/${restaurantId}/background-\\d+\\.png$`),
+      );
+      writeSpy.mockRestore();
+      mkdirSpy.mockRestore();
+    });
+
+    it('rejects saving branding paths that belong to another restaurant', async () => {
+      const { service, storeDesignModel } = createService();
+      storeDesignModel.findOne.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(null),
+      });
+
+      await expect(
+        service.upsertDesign(
+          restaurantId,
+          {
+            classicConfig: {
+              branding: {
+                logoUrl: `/uploads/design/${new Types.ObjectId()}/logo-1.png`,
+              },
+            },
+          },
+          superAdmin,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
   describe('UpdateStoreDesignDto validation', () => {
     it('rejects invalid hex color and invalid font enum', async () => {
       const dto = plainToInstance(UpdateStoreDesignDto, {

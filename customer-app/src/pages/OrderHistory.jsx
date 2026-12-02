@@ -12,7 +12,7 @@ const STATUS_COLORS = {
   pending: 'bg-yellow-100 text-yellow-700',
   confirmed: 'bg-blue-100 text-blue-700',
   ready: 'bg-green-100 text-green-700',
-  completed: 'bg-teal-100 text-teal-700',
+  completed: 'bg-primary-50 text-primary',
   cancelled: 'bg-red-100 text-red-700',
 };
 

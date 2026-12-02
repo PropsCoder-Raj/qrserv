@@ -1,7 +1,28 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CurrentUser, Public, Role, Roles } from '../../common/decorators';
-import { DesignRequestUser, DesignService } from './design.service';
+import {
+  DesignAssetType,
+  DesignRequestUser,
+  DesignService,
+} from './design.service';
 import { UpdateStoreDesignDto } from './dto/update-store-design.dto';
 
 @ApiTags('Design')
@@ -48,5 +69,42 @@ export class DesignController {
     @CurrentUser() user: DesignRequestUser,
   ) {
     return this.designService.resetDesign(restaurantId, user);
+  }
+
+  @Post(':restaurantId/assets/:type')
+  @ApiBearerAuth()
+  @Roles(Role.SUPER_ADMIN, Role.ORG_ADMIN, Role.RESTAURANT_OWNER)
+  @ApiOperation({
+    summary:
+      'Upload a storefront logo or background image (type: logo | background). Attach it by saving the design.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+      required: ['file'],
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    }),
+  )
+  uploadAsset(
+    @Param('restaurantId') restaurantId: string,
+    @Param('type') type: string,
+    @UploadedFile() file: any,
+    @CurrentUser() user: DesignRequestUser,
+  ) {
+    if (type !== 'logo' && type !== 'background') {
+      throw new BadRequestException('type must be "logo" or "background"');
+    }
+    return this.designService.uploadAsset(
+      restaurantId,
+      type as DesignAssetType,
+      file,
+      user,
+    );
   }
 }

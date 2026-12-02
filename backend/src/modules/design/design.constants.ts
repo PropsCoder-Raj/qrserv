@@ -29,6 +29,10 @@ export interface ClassicConfigShape {
     showDietaryBadges: boolean;
     showDescriptions: boolean;
   };
+  branding: {
+    logoUrl: string;
+    backgroundImageUrl: string;
+  };
 }
 
 export const DEFAULT_ACTIVE_THEME = StoreTheme.CLASSIC;
@@ -56,6 +60,10 @@ export const DEFAULT_CLASSIC_CONFIG: ClassicConfigShape = {
     showDietaryBadges: true,
     showDescriptions: true,
   },
+  branding: {
+    logoUrl: '',
+    backgroundImageUrl: '',
+  },
 };
 
 export function createDefaultClassicConfig(): ClassicConfigShape {
@@ -64,6 +72,7 @@ export function createDefaultClassicConfig(): ClassicConfigShape {
     typography: { ...DEFAULT_CLASSIC_CONFIG.typography },
     shape: { ...DEFAULT_CLASSIC_CONFIG.shape },
     layout: { ...DEFAULT_CLASSIC_CONFIG.layout },
+    branding: { ...DEFAULT_CLASSIC_CONFIG.branding },
   };
 }
 
@@ -96,6 +105,11 @@ export function mergeClassicConfig(
       ...defaults.layout,
       ...(base?.layout || {}),
       ...(patch?.layout || {}),
+    },
+    branding: {
+      ...defaults.branding,
+      ...(base?.branding || {}),
+      ...(patch?.branding || {}),
     },
   };
 }

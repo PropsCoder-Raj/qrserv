@@ -9,94 +9,13 @@ import {
   HiX,
 } from 'react-icons/hi';
 import { MdTableBar } from 'react-icons/md';
-import { buildClassicCssVars, mergeClassicConfig } from '../../utils/designTheme';
-
-const SAMPLE_CATEGORIES = [
-  {
-    _id: 'starters',
-    name: 'Starters',
-    items: [
-      {
-        _id: 's1',
-        name: 'Truffle Mushroom Bruschetta',
-        description: 'Toasted sourdough topped with roasted wild mushrooms, garlic confit & herbs.',
-        price: 240,
-        isVeg: true,
-        prepTime: 12,
-        emoji: '🥖',
-        tint: '#FEF3C7',
-      },
-      {
-        _id: 's2',
-        name: 'Smoky Peri-Peri Wings',
-        description: 'Char-grilled chicken wings glazed in house peri-peri butter with ranch dip.',
-        price: 320,
-        isVeg: false,
-        prepTime: 16,
-        emoji: '🍗',
-        tint: '#FEE2E2',
-      },
-    ],
-  },
-  {
-    _id: 'mains',
-    name: 'Mains',
-    items: [
-      {
-        _id: 'm1',
-        name: 'Burrata Margherita Pizza',
-        description: 'San Marzano tomato base, creamy pugliese burrata, fresh basil & olive oil.',
-        price: 460,
-        isVeg: true,
-        prepTime: 18,
-        emoji: '🍕',
-        tint: '#FFEDD5',
-      },
-      {
-        _id: 'm2',
-        name: 'Herb Crusted Salmon Bowl',
-        description: 'Pan-seared Atlantic salmon over warm jasmine rice, avocado & citrus glaze.',
-        price: 590,
-        isVeg: false,
-        prepTime: 20,
-        emoji: '🍣',
-        tint: '#DBEAFE',
-      },
-    ],
-  },
-  {
-    _id: 'beverages',
-    name: 'Beverages',
-    items: [
-      {
-        _id: 'b1',
-        name: 'Yuzu Mint Cooler',
-        description: 'Sparkling Japanese yuzu citrus infused with crushed garden mint.',
-        price: 160,
-        isVeg: true,
-        prepTime: 5,
-        emoji: '🍹',
-        tint: '#D1FAE5',
-      },
-    ],
-  },
-  {
-    _id: 'desserts',
-    name: 'Desserts',
-    items: [
-      {
-        _id: 'd1',
-        name: 'Classic Tiramisu',
-        description: 'Espresso-soaked savoiardi layered with whipped mascarpone & cocoa.',
-        price: 280,
-        isVeg: true,
-        prepTime: 8,
-        emoji: '🍰',
-        tint: '#FCE7F3',
-      },
-    ],
-  },
-];
+import {
+  buildClassicCssVars,
+  mergeClassicConfig,
+  buildHeaderBackground,
+  resolveAssetUrl,
+} from '../../utils/designTheme';
+import { SAMPLE_CATEGORIES } from './sampleMenu';
 
 function DietaryBadge({ isVeg }) {
   return (
@@ -145,7 +64,7 @@ export default function ClassicMenuTheme({
   const [orderType, setOrderType] = useState('dine_in');
   const [cart, setCart] = useState({ s1: 1, m1: 1 });
 
-  const { layout, shape } = safeConfig;
+  const { layout, shape, branding } = safeConfig;
   const isGrid = layout.itemViewMode === 'grid';
   const isDesktop = viewport === 'desktop';
 
@@ -154,11 +73,8 @@ export default function ClassicMenuTheme({
     restaurant?.receipt_header_note ||
     restaurant?.description ||
     'Freshly crafted dishes • Order directly from your table';
-  const logoSrc = restaurant?.logo
-    ? restaurant.logo.startsWith('http')
-      ? restaurant.logo
-      : `${import.meta.env.VITE_API_URL ? '' : ''}${restaurant.logo}`
-    : '';
+  const logoSrc = resolveAssetUrl(branding.logoUrl || restaurant?.logo);
+  const backgroundSrc = resolveAssetUrl(branding.backgroundImageUrl);
 
   const visibleCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -219,8 +135,7 @@ export default function ClassicMenuTheme({
       {layout.showBanner ? (
         <header
           style={{
-            background:
-              'linear-gradient(135deg, var(--qr-primary) 0%, var(--qr-secondary) 100%)',
+            ...buildHeaderBackground(backgroundSrc, 'banner'),
           }}
           className="relative overflow-hidden px-4 py-4 text-white"
         >
@@ -308,6 +223,7 @@ export default function ClassicMenuTheme({
         <header
           style={{
             backgroundColor: 'var(--qr-surface)',
+            ...buildHeaderBackground(backgroundSrc, 'surface'),
             borderColor: 'var(--qr-border)',
           }}
           className="border-b px-4 py-3"

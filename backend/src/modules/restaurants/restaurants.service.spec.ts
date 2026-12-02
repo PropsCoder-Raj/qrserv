@@ -15,6 +15,7 @@ describe('RestaurantsService - Optional CR Number and Invoice Header Note', () =
       maxRestaurants: 10,
       isPaymentGatewayAllocated: false,
       isMenuPdfEnabled: false,
+      showOnlyMenuItems: false,
     },
     subscriptionExpiry: new Date(Date.now() + 86400000),
     isActive: true,
@@ -192,6 +193,47 @@ describe('RestaurantsService - Optional CR Number and Invoice Header Note', () =
 
       expect(info.cr_number).toBe('1002345678');
       expect(info.receipt_header_note).toBe('TRN: 100203040500003 | Welcome!');
+      expect(info.showOnlyMenuItems).toBe(false);
+    });
+
+    it('returns showOnlyMenuItems=true when active subscription enables it', async () => {
+      const { service, restaurantModel, organizationModel } = createService();
+
+      organizationModel.findById.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          populate: jest.fn().mockReturnValue({
+            lean: jest.fn().mockResolvedValue({
+              ...mockOrg,
+              subscriptionPlan: {
+                ...mockOrg.subscriptionPlan,
+                showOnlyMenuItems: true,
+              },
+            }),
+          }),
+        }),
+      });
+
+      const restaurantDoc = {
+        _id: restaurantId,
+        name: 'Menu Only Bistro',
+        menuPdf: '',
+        organizationId: new Types.ObjectId(organizationId),
+        isActive: true,
+        toObject: () => ({
+          _id: restaurantId,
+          name: 'Menu Only Bistro',
+          menuPdf: '',
+          organizationId: new Types.ObjectId(organizationId),
+          isActive: true,
+        }),
+      };
+
+      restaurantModel.findById.mockReturnValue({
+        select: jest.fn().mockResolvedValue(restaurantDoc),
+      });
+
+      const info = await service.getPublicInfo(restaurantId);
+      expect(info.showOnlyMenuItems).toBe(true);
     });
   });
 });

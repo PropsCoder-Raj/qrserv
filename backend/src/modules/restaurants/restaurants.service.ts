@@ -27,7 +27,7 @@ export class RestaurantsService {
     path: 'organizationId',
     populate: {
       path: 'subscriptionPlan',
-      select: 'isPaymentGatewayAllocated isMenuPdfEnabled name',
+      select: 'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems name',
     },
   };
 
@@ -233,6 +233,7 @@ export class RestaurantsService {
         isPlanExpired: false,
         isPaymentGatewayAllocated: false,
         isMenuPdfEnabled: false,
+        showOnlyMenuItems: false,
       };
     }
 
@@ -241,7 +242,7 @@ export class RestaurantsService {
       .select('subscriptionPlan subscriptionExpiry isActive')
       .populate(
         'subscriptionPlan',
-        'isPaymentGatewayAllocated isMenuPdfEnabled',
+        'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems',
       )
       .lean();
 
@@ -265,6 +266,9 @@ export class RestaurantsService {
       ),
       isMenuPdfEnabled: Boolean(
         hasActivePlan && (organization?.subscriptionPlan as any)?.isMenuPdfEnabled,
+      ),
+      showOnlyMenuItems: Boolean(
+        hasActivePlan && (organization?.subscriptionPlan as any)?.showOnlyMenuItems,
       ),
     };
   }

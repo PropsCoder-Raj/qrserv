@@ -33,6 +33,8 @@ export default function Cart() {
     updateItemNote,
     clearCart,
     setTaxInfo,
+    showOnlyMenuItems,
+    setShowOnlyMenuItemsInfo,
     taxEnabled,
     taxRate,
     taxType,
@@ -59,6 +61,9 @@ export default function Cart() {
     restaurantService.getPublicInfo(restaurantId)
       .then((res) => {
         const info = res.data?.data;
+        if (info && setShowOnlyMenuItemsInfo) {
+          setShowOnlyMenuItemsInfo(Boolean(info.showOnlyMenuItems));
+        }
         if (info && setTaxInfo) {
           setTaxInfo(
             info.taxEnabled || false,
@@ -73,7 +78,7 @@ export default function Cart() {
         }
       })
       .catch(() => {});
-  }, [restaurantId, setTaxInfo]);
+  }, [restaurantId, setTaxInfo, setShowOnlyMenuItemsInfo]);
 
   const billBreakdown = calculateBillBreakdown({
     items,
@@ -146,6 +151,10 @@ export default function Cart() {
   };
 
   const handlePlaceOrder = async () => {
+    if (showOnlyMenuItems) {
+      toast.error('Ordering is not enabled for this restaurant');
+      return;
+    }
     if (items.length === 0) {
       toast.error('Cart is empty');
       return;
@@ -211,7 +220,7 @@ export default function Cart() {
           <div className="flex-1">
             <h1 className="text-lg font-bold text-text">Your Cart</h1>
           </div>
-          {!hasTable && (
+          {!hasTable && !showOnlyMenuItems && (
             <div className="inline-flex rounded-full bg-surface-cool p-1">
               {orderTypeOptions.map((option) => {
                 const isActive = orderType === option.value;
@@ -235,7 +244,23 @@ export default function Cart() {
       </div>
 
       <div className="mx-auto max-w-lg px-4 py-4">
-        {items.length === 0 ? (
+        {showOnlyMenuItems ? (
+          <div className="flex flex-col items-center py-20 text-center">
+            <span className="text-6xl">📖</span>
+            <h3 className="mt-4 text-base font-semibold text-text">
+              Menu only mode
+            </h3>
+            <p className="mt-1 text-sm text-text-light">
+              Cart and online ordering are not enabled for this restaurant
+            </p>
+            <button
+              onClick={() => navigate(restaurantId ? `/restaurant/${restaurantId}` : -1)}
+              className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white"
+            >
+              Browse Menu
+            </button>
+          </div>
+        ) : items.length === 0 ? (
           <div className="flex flex-col items-center py-20 text-center">
             <span className="text-6xl">🛒</span>
             <h3 className="mt-4 text-base font-semibold text-text">

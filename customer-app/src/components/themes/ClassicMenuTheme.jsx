@@ -11,7 +11,12 @@ import { MdTableBar, MdPeople } from 'react-icons/md';
 import CategoryTabs from '../CategoryTabs';
 import MenuItemCard from '../MenuItemCard';
 import CartBar from '../CartBar';
-import { buildClassicCssVars, mergeClassicConfig } from '../../utils/designTheme';
+import {
+  buildClassicCssVars,
+  mergeClassicConfig,
+  buildHeaderBackground,
+  resolveAssetUrl,
+} from '../../utils/designTheme';
 
 export default function ClassicMenuTheme({
   designConfig,
@@ -41,6 +46,7 @@ export default function ClassicMenuTheme({
   onSelectCategory,
   filteredMenu,
   sectionRefs,
+  showOnlyMenuItems = false,
 }) {
   const safeConfig = useMemo(
     () => mergeClassicConfig(designConfig),
@@ -51,14 +57,11 @@ export default function ClassicMenuTheme({
     [safeConfig],
   );
 
-  const { layout, shape } = safeConfig;
+  const { layout, shape, branding } = safeConfig;
   const isGrid = layout.itemViewMode === 'grid';
   const tagline = receiptHeaderNote || restaurantDescription || '';
-  const logoSrc = restaurantLogo
-    ? restaurantLogo.startsWith('http')
-      ? restaurantLogo
-      : `${import.meta.env.VITE_API_URL || ''}${restaurantLogo}`
-    : '';
+  const logoSrc = resolveAssetUrl(branding.logoUrl || restaurantLogo);
+  const backgroundSrc = resolveAssetUrl(branding.backgroundImageUrl);
 
   return (
     <div
@@ -68,13 +71,12 @@ export default function ClassicMenuTheme({
         backgroundColor: 'var(--qr-bg)',
         color: 'var(--qr-text)',
       }}
-      className="min-h-screen pb-24 transition-colors duration-200"
+      className={`min-h-screen ${showOnlyMenuItems ? 'pb-8' : 'pb-24'} transition-colors duration-200`}
     >
       {restaurantName && layout.showBanner && (
         <div
           style={{
-            background:
-              'linear-gradient(135deg, var(--qr-primary) 0%, var(--qr-secondary) 100%)',
+            ...buildHeaderBackground(backgroundSrc, 'banner'),
           }}
           className="text-white"
         >
@@ -116,11 +118,11 @@ export default function ClassicMenuTheme({
                   </span>
                 )}
               </div>
-            ) : (
+            ) : !showOnlyMenuItems ? (
               <div className="mt-2 flex justify-center">
                 {renderOrderTypeToggle()}
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}
@@ -129,6 +131,7 @@ export default function ClassicMenuTheme({
         <div
           style={{
             backgroundColor: 'var(--qr-surface)',
+            ...buildHeaderBackground(backgroundSrc, 'surface'),
             borderColor: 'var(--qr-border)',
           }}
           className="border-b px-4 py-3"
@@ -204,7 +207,7 @@ export default function ClassicMenuTheme({
                       Table {tableNumber ? `#${tableNumber}` : `#${tableId.slice(-4)}`}
                     </p>
                   )}
-                  {!restaurantName && !tableId && (
+                  {!restaurantName && !tableId && !showOnlyMenuItems && (
                     <p
                       style={{ color: 'var(--qr-text-muted)' }}
                       className="mt-1 text-xs"
@@ -216,11 +219,8 @@ export default function ClassicMenuTheme({
                 <div className="flex items-center gap-2">
                   {(!restaurantName || !layout.showBanner) &&
                     !tableId &&
-                    renderOrderTypeToggle({
-                      containerClassName: 'bg-slate-100',
-                      activeClassName: 'bg-white text-slate-900',
-                      idleClassName: 'text-slate-500',
-                    })}
+                    !showOnlyMenuItems &&
+                    renderOrderTypeToggle({ tone: 'light' })}
                   {hasTable && (
                     <button
                       onClick={handleCallWaiter}
@@ -235,16 +235,18 @@ export default function ClassicMenuTheme({
                       <HiOutlineBell size={18} />
                     </button>
                   )}
-                  <button
-                    onClick={onNavigateOrders}
-                    style={{
-                      backgroundColor: 'var(--qr-bg)',
-                      color: 'var(--qr-text-muted)',
-                    }}
-                    className="flex h-9 w-9 items-center justify-center rounded-full"
-                  >
-                    <HiOutlineClock size={18} />
-                  </button>
+                  {!showOnlyMenuItems && (
+                    <button
+                      onClick={onNavigateOrders}
+                      style={{
+                        backgroundColor: 'var(--qr-bg)',
+                        color: 'var(--qr-text-muted)',
+                      }}
+                      className="flex h-9 w-9 items-center justify-center rounded-full"
+                    >
+                      <HiOutlineClock size={18} />
+                    </button>
+                  )}
                   <button
                     onClick={() => setSearchOpen(true)}
                     style={{
@@ -351,6 +353,7 @@ export default function ClassicMenuTheme({
                     key={item._id}
                     item={item}
                     designConfig={safeConfig}
+                    showOnlyMenuItems={showOnlyMenuItems}
                   />
                 ))}
               </div>
@@ -359,7 +362,7 @@ export default function ClassicMenuTheme({
         )}
       </div>
 
-      <CartBar buttonStyle={shape.buttonStyle} />
+      {!showOnlyMenuItems && <CartBar buttonStyle={shape.buttonStyle} />}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { getMenuItemSalePrice, getMenuItemDiscountLabel } from '../utils/menuIte
 import { formatCurrency } from '../utils/formatCurrency';
 import { mergeClassicConfig } from '../utils/designTheme';
 
-export default function MenuItemCard({ item, designConfig }) {
+export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = false }) {
   const {
     items,
     addItem,
@@ -200,7 +200,7 @@ export default function MenuItemCard({ item, designConfig }) {
             )}
           </div>
 
-          {hasCustomization ? (
+          {!showOnlyMenuItems && (hasCustomization ? (
             <Motion.button
               whileTap={{ scale: 0.92 }}
               onClick={handleAdd}
@@ -245,7 +245,7 @@ export default function MenuItemCard({ item, designConfig }) {
                 <HiPlus size={14} />
               </Motion.button>
             </div>
-          )}
+          ))}
         </div>
       </div>
 
@@ -258,7 +258,7 @@ export default function MenuItemCard({ item, designConfig }) {
         />
       ) : null}
 
-      {customizing && (
+      {!showOnlyMenuItems && customizing && (
         <ItemCustomizationModal
           item={item}
           onClose={() => setCustomizing(false)}

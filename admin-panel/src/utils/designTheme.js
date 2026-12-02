@@ -21,7 +21,18 @@ export const DEFAULT_CLASSIC_CONFIG = {
     showDietaryBadges: true,
     showDescriptions: true,
   },
+  branding: {
+    logoUrl: '',
+    backgroundImageUrl: '',
+  },
 };
+
+// Uploaded assets are served by the API host under /uploads (also exposed at /api/uploads).
+export function resolveAssetUrl(url) {
+  if (!url) return '';
+  if (/^(https?:|data:|blob:)/.test(url)) return url;
+  return `${import.meta.env.VITE_API_URL || '/api'}${url}`;
+}
 
 export const THEME_CATALOG = [
   {
@@ -29,6 +40,26 @@ export const THEME_CATALOG = [
     name: 'Classic',
     description: 'Clean card-based layout, sticky category tabs, crisp typography.',
     locked: false,
+  },
+  {
+    id: 'artisan',
+    name: 'Artisan',
+    description:
+      'Warm café style: cover photo, overlapping brand card, serif headings and photo-led dishes.',
+    locked: false,
+    badge: 'New',
+    // Applied when the theme is picked so it starts with its intended look.
+    palette: {
+      colors: {
+        primary: '#B4532A',
+        secondary: '#D98A00',
+        background: '#FAF6EF',
+        surface: '#FFFFFF',
+        textPrimary: '#2A2019',
+        textMuted: '#7D766F',
+      },
+      shape: { borderRadius: 'rounded' },
+    },
   },
   {
     id: 'modern',
@@ -106,6 +137,15 @@ export function hexToRgba(hex, alpha = 1) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+function mixWithBlack(hex, amount) {
+  const safe = normalizeHexInput(hex, '#FAF8F5').slice(1);
+  const channel = (i) =>
+    Math.round(parseInt(safe.slice(i, i + 2), 16) * (1 - amount))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(0)}${channel(2)}${channel(4)}`;
+}
+
 export function mergeClassicConfig(partial) {
   return {
     colors: {
@@ -124,6 +164,10 @@ export function mergeClassicConfig(partial) {
       ...DEFAULT_CLASSIC_CONFIG.layout,
       ...(partial?.layout || {}),
     },
+    branding: {
+      ...DEFAULT_CLASSIC_CONFIG.branding,
+      ...(partial?.branding || {}),
+    },
   };
 }
 
@@ -138,8 +182,13 @@ export function buildClassicCssVars(config) {
     '--qr-primary': merged.colors.primary,
     '--qr-primary-soft': hexToRgba(merged.colors.primary, 0.12),
     '--qr-secondary': merged.colors.secondary,
+    '--qr-primary-veil': hexToRgba(merged.colors.primary, 0.78),
+    '--qr-secondary-veil': hexToRgba(merged.colors.secondary, 0.55),
+    '--qr-surface-veil': hexToRgba(merged.colors.surface, 0.85),
     '--qr-secondary-soft': hexToRgba(merged.colors.secondary, 0.15),
     '--qr-bg': merged.colors.background,
+    '--qr-surface-raised': mixWithBlack(merged.colors.background, 0.04),
+    '--qr-font-display': '"Fraunces", Georgia, serif',
     '--qr-surface': merged.colors.surface,
     '--qr-text': merged.colors.textPrimary,
     '--qr-text-muted': merged.colors.textMuted,
@@ -148,5 +197,24 @@ export function buildClassicCssVars(config) {
     '--qr-radius': radiusOpt.px,
     '--qr-radius-sm': radiusOpt.smPx,
     '--qr-btn-radius': isPill ? '9999px' : radiusOpt.smPx,
+  };
+}
+
+// Header background style: the uploaded image under a brand/surface tint so text stays readable.
+export function buildHeaderBackground(backgroundSrc, bannerStyle) {
+  const isBanner = bannerStyle === 'banner';
+  if (!backgroundSrc) {
+    return isBanner
+      ? { backgroundImage: 'linear-gradient(135deg, var(--qr-primary) 0%, var(--qr-secondary) 100%)' }
+      : {};
+  }
+  const tint = isBanner
+    ? 'linear-gradient(135deg, var(--qr-primary-veil) 0%, var(--qr-secondary-veil) 100%)'
+    : 'linear-gradient(var(--qr-surface-veil), var(--qr-surface-veil))';
+  return {
+    backgroundImage: `${tint}, url("${backgroundSrc}")`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
   };
 }

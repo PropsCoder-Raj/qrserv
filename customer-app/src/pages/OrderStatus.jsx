@@ -28,7 +28,7 @@ const STATUS_STEPS = [
   { key: 'pending', label: 'Order Placed', icon: HiOutlineClock, color: '#f59e0b' },
   { key: 'confirmed', label: 'Confirmed', icon: HiOutlineClipboardCheck, color: '#3b82f6' },
   { key: 'ready', label: 'Ready', icon: HiOutlineBell, color: '#10b981' },
-  { key: 'completed', label: 'Completed', icon: HiOutlineCheckCircle, color: '#008080' },
+  { key: 'completed', label: 'Completed', icon: HiOutlineCheckCircle, color: 'var(--color-primary)' },
 ];
 
 // Per-line tax is re-derived from the GST and VAT rates stored on each order item. Order-level
@@ -293,7 +293,7 @@ export default function OrderStatus() {
           #{order.orderNumber}
         </p>
         {order.orderType && (
-          <span className={`mt-2 inline-block rounded-full px-3 py-0.5 text-xs font-medium ${order.orderType === 'takeaway' ? 'bg-orange-400/20 text-orange-100' : 'bg-teal-400/20 text-teal-100'}`}>
+          <span className={`mt-2 inline-block rounded-full px-3 py-0.5 text-xs font-medium ${order.orderType === 'takeaway' ? 'bg-orange-400/20 text-orange-100' : 'bg-white/20 text-white'}`}>
             {order.orderType === 'takeaway' ? 'Takeaway' : 'Dine In'}
           </span>
         )}

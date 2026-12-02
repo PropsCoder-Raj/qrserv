@@ -55,6 +55,14 @@ export class Subscription {
   @Prop({ default: false })
   isMenuPdfEnabled: boolean;
 
+  @ApiProperty({
+    description:
+      'Whether the customer app should only display menu items without cart or order creation options.',
+    default: false,
+  })
+  @Prop({ default: false })
+  showOnlyMenuItems: boolean;
+
   @ApiProperty()
   @Prop({ required: true })
   duration: number;

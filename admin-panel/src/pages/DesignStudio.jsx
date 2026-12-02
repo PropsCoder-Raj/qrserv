@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -9,6 +9,7 @@ import {
   HiOutlineDesktopComputer,
   HiOutlineDeviceMobile,
   HiOutlineLockClosed,
+  HiOutlinePhotograph,
   HiOutlineRefresh,
   HiOutlineSparkles,
   HiOutlineTemplate,
@@ -31,6 +32,7 @@ import {
   isValidHexColor,
   mergeClassicConfig,
   normalizeHexInput,
+  resolveAssetUrl,
 } from '../utils/designTheme';
 
 function AccordionSection({ title, icon: Icon, isOpen, onToggle, children }) {
@@ -85,6 +87,75 @@ function ToggleRow({ label, description, checked, onChange }) {
   );
 }
 
+const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp';
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function ImageUploadField({
+  label,
+  description,
+  value,
+  uploading,
+  onSelect,
+  onRemove,
+  previewClassName,
+}) {
+  const inputRef = useRef(null);
+  const src = resolveAssetUrl(value);
+
+  return (
+    <div className="space-y-1.5">
+      <label className="block text-xs font-semibold text-slate-700">
+        {label}
+      </label>
+      <div className="flex items-center gap-3 rounded-lg border border-stroke bg-slate-50/70 p-2.5">
+        <div
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-stroke bg-white text-slate-300 ${previewClassName}`}
+        >
+          {src ? (
+            <img src={src} alt={label} className="h-full w-full object-cover" />
+          ) : (
+            <HiOutlinePhotograph size={22} />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] text-slate-500">{description}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => inputRef.current?.click()}
+              className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+            >
+              {uploading ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+            </button>
+            {value && (
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={onRemove}
+                className="rounded-md border border-stroke bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={IMAGE_ACCEPT}
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) onSelect(file);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function DesignStudio() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -95,6 +166,7 @@ export default function DesignStudio() {
   const [loadingDesign, setLoadingDesign] = useState(false);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [uploadingAsset, setUploadingAsset] = useState('');
 
   const [viewport, setViewport] = useState('mobile');
   const [activeTheme, setActiveTheme] = useState('classic');
@@ -107,6 +179,7 @@ export default function DesignStudio() {
   const [openSections, setOpenSections] = useState({
     themes: true,
     colors: true,
+    branding: true,
     typography: false,
     layout: false,
   });
@@ -185,6 +258,19 @@ export default function DesignStudio() {
     };
   }, [selectedId, applyLoadedDesign]);
 
+  const selectTheme = (theme) => {
+    if (theme.locked || theme.id === activeTheme) return;
+    setActiveTheme(theme.id);
+    if (theme.palette) {
+      setClassicConfig((prev) => ({
+        ...prev,
+        colors: { ...prev.colors, ...theme.palette.colors },
+        shape: { ...prev.shape, ...theme.palette.shape },
+      }));
+      setHexDrafts((prev) => ({ ...prev, ...theme.palette.colors }));
+    }
+  };
+
   const toggleSection = (key) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -255,6 +341,37 @@ export default function DesignStudio() {
       ...prev,
       layout: { ...prev.layout, [field]: value },
     }));
+  };
+
+  const updateBranding = (field, value) => {
+    setClassicConfig((prev) => ({
+      ...prev,
+      branding: { ...prev.branding, [field]: value },
+    }));
+  };
+
+  // Uploads the file right away for preview; it is attached to the storefront when the design is saved.
+  const handleAssetUpload = async (type, file) => {
+    if (!selectedId) return;
+    if (!IMAGE_ACCEPT.split(',').includes(file.type)) {
+      toast.error('Only PNG, JPEG or WebP images are allowed');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error('Image must be 5MB or smaller');
+      return;
+    }
+    setUploadingAsset(type);
+    try {
+      const res = await designService.uploadAsset(selectedId, type, file);
+      const field = type === 'logo' ? 'logoUrl' : 'backgroundImageUrl';
+      updateBranding(field, res.data?.data?.url || '');
+      toast.success('Image uploaded. Save to publish it.');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to upload image');
+    } finally {
+      setUploadingAsset('');
+    }
   };
 
   const handleSave = async () => {
@@ -434,7 +551,7 @@ export default function DesignStudio() {
                         key={theme.id}
                         type="button"
                         disabled={theme.locked}
-                        onClick={() => !theme.locked && setActiveTheme(theme.id)}
+                        onClick={() => selectTheme(theme)}
                         className={`w-full rounded-xl border p-3 text-left transition ${
                           theme.locked
                             ? 'cursor-not-allowed border-stroke bg-slate-50 opacity-65'
@@ -452,12 +569,16 @@ export default function DesignStudio() {
                               <HiOutlineLockClosed size={11} />
                               {theme.badge}
                             </span>
-                          ) : (
+                          ) : isSelected ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-white">
                               <HiOutlineCheck size={11} />
                               Active
                             </span>
-                          )}
+                          ) : theme.badge ? (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              {theme.badge}
+                            </span>
+                          ) : null}
                         </div>
                         <p className="mt-1 text-xs text-slate-500">
                           {theme.description}
@@ -531,6 +652,33 @@ export default function DesignStudio() {
                     );
                   })}
                 </div>
+              </AccordionSection>
+
+              {/* Logo & Background */}
+              <AccordionSection
+                title="Logo & Background"
+                icon={HiOutlinePhotograph}
+                isOpen={openSections.branding}
+                onToggle={() => toggleSection('branding')}
+              >
+                <ImageUploadField
+                  label="Logo"
+                  description="Shown in the storefront header. PNG, JPEG or WebP, up to 5MB. Falls back to the restaurant logo."
+                  value={classicConfig.branding.logoUrl}
+                  uploading={uploadingAsset === 'logo'}
+                  previewClassName="h-14 w-14"
+                  onSelect={(file) => handleAssetUpload('logo', file)}
+                  onRemove={() => updateBranding('logoUrl', '')}
+                />
+                <ImageUploadField
+                  label="Background Image"
+                  description="Fills the menu page behind the content. PNG, JPEG or WebP, up to 5MB."
+                  value={classicConfig.branding.backgroundImageUrl}
+                  uploading={uploadingAsset === 'background'}
+                  previewClassName="h-14 w-20"
+                  onSelect={(file) => handleAssetUpload('background', file)}
+                  onRemove={() => updateBranding('backgroundImageUrl', '')}
+                />
               </AccordionSection>
 
               {/* 3. Typography & Shape */}
