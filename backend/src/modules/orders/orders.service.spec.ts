@@ -365,3 +365,64 @@ describe('OrdersService - getInvoice', () => {
   });
 });
 
+describe('OrdersService - createForCustomerApp (showOnlyMenuItems)', () => {
+  it('blocks customer order creation when active plan has showOnlyMenuItems=true', async () => {
+    const restId = new Types.ObjectId();
+    const orgId = new Types.ObjectId();
+    const planId = new Types.ObjectId();
+
+    const restaurantModel = {
+      findById: jest.fn().mockReturnValue({
+        select: jest.fn().mockResolvedValue({
+          _id: restId,
+          organizationId: orgId,
+        }),
+      }),
+    };
+
+    const organizationModel = {
+      findById: jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({
+            _id: orgId,
+            subscriptionPlan: planId,
+            subscriptionExpiry: new Date(Date.now() + 86400000),
+          }),
+        }),
+      }),
+    };
+
+    const subscriptionModel = {
+      findById: jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          lean: jest.fn().mockResolvedValue({
+            _id: planId,
+            isPaymentGatewayAllocated: false,
+            showOnlyMenuItems: true,
+          }),
+        }),
+      }),
+    };
+
+    const service = new OrdersService(
+      {} as any,
+      restaurantModel as any,
+      organizationModel as any,
+      subscriptionModel as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      {} as any,
+    );
+
+    await expect(
+      service.createForCustomerApp({
+        restaurantId: restId.toString(),
+        items: [],
+      } as any),
+    ).rejects.toThrow(BadRequestException);
+  });
+});
+

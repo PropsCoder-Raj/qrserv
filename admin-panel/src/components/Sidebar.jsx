@@ -13,6 +13,7 @@ import {
   HiOutlineCog,
   HiOutlineX,
   HiOutlineChartBar,
+  HiOutlineColorSwatch,
   HiSparkles,
 } from 'react-icons/hi';
 import useSubscription from '../hooks/useSubscription';
@@ -20,26 +21,28 @@ import { useAuth } from '../contexts/AuthContext';
 import { APP_VERSION } from '../config/version';
 
 const allMenuItems = [
-  { path: '/', label: 'Dashboard', icon: HiOutlineViewGrid },
+  { path: '/', label: 'Dashboard', icon: HiOutlineViewGrid, requiresOrdering: true },
   { path: '/organizations', label: 'Organizations', icon: HiOutlineGlobe, roles: ['super_admin'] },
   { path: '/restaurants', label: 'Restaurants', icon: HiOutlineOfficeBuilding, roles: ['super_admin', 'org_admin'] },
   { path: '/menu-items', label: 'Menu Management', icon: HiOutlineBookOpen },
-  { path: '/coupons', label: 'Coupons', icon: HiOutlineTag, roles: ['super_admin', 'org_admin', 'restaurant_owner'] },
-  { path: '/tables', label: 'Tables', icon: HiOutlineQrcode,  },
-  { path: '/orders', label: 'Orders', icon: HiOutlineClipboardList },
-  { path: '/order-analytics', label: 'Order Analytics', icon: HiOutlineChartBar, roles: ['super_admin', 'org_admin', 'restaurant_owner'] },
+  { path: '/coupons', label: 'Coupons', icon: HiOutlineTag, roles: ['super_admin', 'org_admin', 'restaurant_owner'], requiresOrdering: true },
+  { path: '/tables', label: 'Tables', icon: HiOutlineQrcode },
+  { path: '/orders', label: 'Orders', icon: HiOutlineClipboardList, requiresOrdering: true },
+  { path: '/order-analytics', label: 'Order Analytics', icon: HiOutlineChartBar, roles: ['super_admin', 'org_admin', 'restaurant_owner'], requiresOrdering: true },
   { path: '/users', label: 'Users', icon: HiOutlineUsers },
   { path: '/subscriptions', label: 'Subscriptions', icon: HiOutlineCreditCard, roles: ['super_admin'] },
   { path: '/subscription-histories', label: 'Sub. Histories', icon: HiOutlineCollection, roles: ['super_admin'] },
   { path: '/my-subscription', label: 'My Subscription', icon: HiOutlineCreditCard, roles: ['org_admin'] },
-  { path: '/settings', label: 'Settings', icon: HiOutlineCog, roles: ['org_admin', 'restaurant_owner'] },
+  { path: '/design-studio', label: 'Design Studio', icon: HiOutlineColorSwatch, roles: ['super_admin', 'org_admin', 'restaurant_owner'] },
+  { path: '/settings', label: 'Settings', icon: HiOutlineCog, roles: ['org_admin', 'restaurant_owner'], requiresOrdering: true },
 ];
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
-  const { hasTables } = useSubscription();
+  const { hasTables, showOnlyMenuItems } = useSubscription();
   const { user } = useAuth();
 
   const menuItems = allMenuItems.filter((item) => {
+    if (item.requiresOrdering && showOnlyMenuItems) return false;
     if (item.requiresTables && !hasTables) return false;
     if (item.roles && !item.roles.includes(user?.role)) return false;
     return true;

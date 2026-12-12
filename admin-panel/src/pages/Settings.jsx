@@ -1,13 +1,16 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   HiOutlineClipboardList,
+  HiOutlineColorSwatch,
   HiOutlineOfficeBuilding,
   HiOutlineQrcode,
 } from 'react-icons/hi';
 import { useAuth } from '../contexts/AuthContext';
+import useSubscription from '../hooks/useSubscription';
 
 export default function Settings() {
   const { user } = useAuth();
+  const { showOnlyMenuItems } = useSubscription();
   const isRestaurantOwner = user?.role === 'restaurant_owner';
 
   const settingsGroups = [
@@ -18,6 +21,11 @@ export default function Settings() {
           path: '/settings/restaurant-profile',
           label: 'Restaurant Profile',
           icon: HiOutlineOfficeBuilding,
+        },
+        {
+          path: '/design-studio',
+          label: 'Design Studio',
+          icon: HiOutlineColorSwatch,
         },
         ...(isRestaurantOwner
           ? [
@@ -30,16 +38,20 @@ export default function Settings() {
           : []),
       ],
     },
-    {
-      label: 'Order Management',
-      items: [
-        {
-          path: '/settings/order-statistics',
-          label: 'Order Statistics',
-          icon: HiOutlineClipboardList,
-        },
-      ],
-    },
+    ...(!showOnlyMenuItems
+      ? [
+          {
+            label: 'Order Management',
+            items: [
+              {
+                path: '/settings/order-statistics',
+                label: 'Order Statistics',
+                icon: HiOutlineClipboardList,
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   return (

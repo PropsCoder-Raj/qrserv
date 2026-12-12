@@ -656,6 +656,14 @@ export default function MySubscription() {
                         <span className='ml-2'>Customer Data ({plan.customerDataAccess})</span>
                       </li>
                     )}
+                    <li className="flex items-center gap-2.5 text-sm text-slate-600">
+                      <HiOutlineShoppingCart className={`h-4 w-4 flex-shrink-0 ${plan.showOnlyMenuItems ? 'text-amber-500' : 'text-green-500'}`} />
+                      <span className='ml-2'>
+                        {plan.showOnlyMenuItems
+                          ? 'Menu-Only Mode (Ordering, Dashboard, Coupons & Analytics disabled)'
+                          : 'Full Ordering, Dashboard, Coupons & Analytics'}
+                      </span>
+                    </li>
                     {plan.features?.map((feature, i) => (
                       <li key={i} className="flex items-center gap-2.5 text-sm text-slate-600">
                         <HiOutlineCheck className="h-4 w-4 text-green-500 flex-shrink-0" />

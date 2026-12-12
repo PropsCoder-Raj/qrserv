@@ -75,6 +75,15 @@ export class CreateSubscriptionDto {
   @IsBoolean()
   isMenuPdfEnabled?: boolean;
 
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'When enabled, the customer app only shows menu items without cart or order creation options.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  showOnlyMenuItems?: boolean;
+
   @ApiProperty({ example: 30, description: 'Duration in days' })
   @IsNotEmpty()
   @IsNumber()

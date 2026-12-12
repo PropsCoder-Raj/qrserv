@@ -186,28 +186,42 @@ export class OrdersService {
     return `ORD-${datePart}-${restaurantPart}-${sequencePart}`;
   }
 
-  private async isPaymentGatewayAllocatedForRestaurant(restaurant: any) {
-    if (!restaurant?.organizationId) return false;
+  private async getActiveSubscriptionForRestaurant(restaurant: any) {
+    if (!restaurant?.organizationId) return null;
 
     const organization = await this.organizationModel
       .findById(restaurant.organizationId)
       .select('subscriptionPlan subscriptionExpiry')
       .lean();
-    if (!organization?.subscriptionPlan) return false;
+    if (!organization?.subscriptionPlan) return null;
 
     if (
       organization.subscriptionExpiry &&
       new Date(organization.subscriptionExpiry) < new Date()
     ) {
-      return false;
+      return null;
     }
 
-    const subscription = await this.subscriptionModel
+    return this.subscriptionModel
       .findById(organization.subscriptionPlan)
-      .select('isPaymentGatewayAllocated')
+      .select('isPaymentGatewayAllocated showOnlyMenuItems')
       .lean();
+  }
 
+  private async isPaymentGatewayAllocatedForRestaurant(restaurant: any) {
+    const subscription =
+      await this.getActiveSubscriptionForRestaurant(restaurant);
     return Boolean(subscription?.isPaymentGatewayAllocated);
+  }
+
+  private async assertCustomerOrderingAllowed(restaurant: any) {
+    const subscription =
+      await this.getActiveSubscriptionForRestaurant(restaurant);
+    if (subscription?.showOnlyMenuItems) {
+      throw new BadRequestException(
+        'Cart and order creation are disabled for this restaurant subscription plan',
+      );
+    }
   }
 
   async create(dto: CreateOrderDto) {
@@ -505,6 +519,15 @@ export class OrdersService {
   }
 
   async createForCustomerApp(dto: CreateOrderDto) {
+    if (Types.ObjectId.isValid(dto.restaurantId)) {
+      const restaurant = await this.restaurantModel
+        .findById(dto.restaurantId)
+        .select('organizationId');
+      if (restaurant) {
+        await this.assertCustomerOrderingAllowed(restaurant);
+      }
+    }
+
     const order = await this.create({
       ...dto,
       paymentStatus: PaymentStatus.PENDING,
@@ -589,6 +612,7 @@ export class OrdersService {
 
     const restaurant = await this.restaurantModel.findById(order.restaurantId);
     if (!restaurant) throw new NotFoundException('Restaurant not found');
+    await this.assertCustomerOrderingAllowed(restaurant);
 
     const pricedItems = await this.couponsService.priceOrderItems(
       order.restaurantId.toString(),

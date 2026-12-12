@@ -21,6 +21,7 @@ const subscriptionSchema = new mongoose.Schema(
     customerDataAccess: String,
     features: [String],
     isMenuPdfEnabled: Boolean,
+    showOnlyMenuItems: Boolean,
     isActive: Boolean,
   },
   { timestamps: true },
@@ -39,6 +40,7 @@ const plans = [
     maxRestaurants: 5,
     customerDataAccess: 'optional',
     isMenuPdfEnabled: false,
+    showOnlyMenuItems: false,
     features: [
       'Unlimited Items & Categories',
       'Sales Data Management',
@@ -57,6 +59,7 @@ const plans = [
     maxRestaurants: 10,
     customerDataAccess: 'optional',
     isMenuPdfEnabled: false,
+    showOnlyMenuItems: false,
     features: [
       'Unlimited Items & Categories',
       'Sales Data Management',
@@ -75,6 +78,7 @@ const plans = [
     maxRestaurants: 0,
     customerDataAccess: 'optional',
     isMenuPdfEnabled: false,
+    showOnlyMenuItems: false,
     features: [
       'Unlimited Items & Categories',
       'Sales Data Management',

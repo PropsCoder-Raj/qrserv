@@ -42,6 +42,7 @@ export function CartProvider({ children }) {
     return savedMethod?.toUpperCase() === 'CARD' ? 'CARD' : 'CASH';
   });
   const [isPaymentGatewayAllocated, setIsPaymentGatewayAllocated] = useState(false);
+  const [showOnlyMenuItems, setShowOnlyMenuItems] = useState(false);
   const [taxEnabled, setTaxEnabled] = useState(() => localStorage.getItem('cartTaxEnabled') === 'true');
   const [taxRate, setTaxRate] = useState(() => Number(localStorage.getItem('cartTaxRate')) || 0);
   const [taxType, setTaxType] = useState(() => localStorage.getItem('cartTaxType') || 'inclusive');
@@ -75,6 +76,7 @@ export function CartProvider({ children }) {
   }, [restaurantId, tableId, orderType, paymentMethod, taxEnabled, taxRate, taxType, vatEnabled, vatRate, vatType, gstNo, vatNo]);
 
   const addItem = (item, quantity = 1) => {
+    if (showOnlyMenuItems) return;
     const note = (item.cookingNote || item.specialInstructions || '').trim();
     const cartItemId = buildCartItemId(
       item.menuItemId,
@@ -204,6 +206,10 @@ export function CartProvider({ children }) {
     setIsPaymentGatewayAllocated(Boolean(enabled));
   };
 
+  const setShowOnlyMenuItemsInfo = (enabled) => {
+    setShowOnlyMenuItems(Boolean(enabled));
+  };
+
   const setCartPaymentMethod = (nextPaymentMethod) => {
     const normalizedMethod = nextPaymentMethod?.toUpperCase();
 
@@ -223,6 +229,7 @@ export function CartProvider({ children }) {
         orderType,
         paymentMethod,
         isPaymentGatewayAllocated,
+        showOnlyMenuItems,
         addItem,
         removeItem,
         updateQuantity,
@@ -236,6 +243,7 @@ export function CartProvider({ children }) {
         setCartOrderType,
         setCartPaymentMethod,
         setPaymentGatewayInfo,
+        setShowOnlyMenuItemsInfo,
         taxEnabled,
         taxRate,
         taxType,

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Outlet, Navigate, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import useSubscription from '../hooks/useSubscription';
 import { HiOutlineLogout, HiOutlineClipboardList, HiOutlineViewGrid, HiOutlineBell } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 import StaffAlertsListener from './StaffAlertsListener';
@@ -8,6 +9,8 @@ import { enablePushForStaff, isPushRole } from '../services/notificationService'
 
 export default function StaffLayout() {
   const { user, loading, logout, notificationsEnabled, updateNotificationSettings } = useAuth();
+  const { showOnlyMenuItems } = useSubscription();
+  const location = useLocation();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -32,6 +35,10 @@ export default function StaffLayout() {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (showOnlyMenuItems && location.pathname.startsWith('/staff/orders')) {
+    return <Navigate to="/staff/menu" replace />;
   }
 
   const handleLogout = async () => {
@@ -61,7 +68,7 @@ export default function StaffLayout() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <StaffAlertsListener />
+      {!showOnlyMenuItems && <StaffAlertsListener />}
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stroke bg-card px-4 py-3 shadow-sm sm:px-6">
         <div className="flex items-center gap-1 sm:gap-2">
@@ -70,10 +77,12 @@ export default function StaffLayout() {
             <HiOutlineViewGrid size={18} />
             <span className="hidden sm:inline">Menu Items</span>
           </NavLink>
-          <NavLink to="/staff/orders" className={linkClass}>
-            <HiOutlineClipboardList size={18} />
-            <span className="hidden sm:inline">Orders</span>
-          </NavLink>
+          {!showOnlyMenuItems && (
+            <NavLink to="/staff/orders" className={linkClass}>
+              <HiOutlineClipboardList size={18} />
+              <span className="hidden sm:inline">Orders</span>
+            </NavLink>
+          )}
         </div>
 
         <div className="relative" ref={dropdownRef}>
@@ -96,21 +105,23 @@ export default function StaffLayout() {
                 <p className="text-sm font-medium">{user?.name}</p>
                 <p className="text-xs text-slate-500">{user?.role?.replace('_', ' ')}</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={notificationsEnabled}
-                onClick={toggleNotifications}
-                className="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <HiOutlineBell size={18} />
-                  Order notifications
-                </span>
-                <span className={`relative h-5 w-9 rounded-full transition ${notificationsEnabled ? 'bg-primary' : 'bg-slate-300'}`}>
-                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${notificationsEnabled ? 'left-[1.125rem]' : 'left-0.5'}`} />
-                </span>
-              </button>
+              {!showOnlyMenuItems && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notificationsEnabled}
+                  onClick={toggleNotifications}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <HiOutlineBell size={18} />
+                    Order notifications
+                  </span>
+                  <span className={`relative h-5 w-9 rounded-full transition ${notificationsEnabled ? 'bg-primary' : 'bg-slate-300'}`}>
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${notificationsEnabled ? 'left-[1.125rem]' : 'left-0.5'}`} />
+                  </span>
+                </button>
+              )}
               <button
                 onClick={handleLogout}
                 className="flex w-full items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-slate-100 cursor-pointer"

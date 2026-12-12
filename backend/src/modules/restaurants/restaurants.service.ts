@@ -27,7 +27,8 @@ export class RestaurantsService {
     path: 'organizationId',
     populate: {
       path: 'subscriptionPlan',
-      select: 'isPaymentGatewayAllocated isMenuPdfEnabled name',
+      select:
+        'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems name maxTables customerDataAccess',
     },
   };
 
@@ -233,6 +234,7 @@ export class RestaurantsService {
         isPlanExpired: false,
         isPaymentGatewayAllocated: false,
         isMenuPdfEnabled: false,
+        showOnlyMenuItems: false,
       };
     }
 
@@ -241,7 +243,7 @@ export class RestaurantsService {
       .select('subscriptionPlan subscriptionExpiry isActive')
       .populate(
         'subscriptionPlan',
-        'isPaymentGatewayAllocated isMenuPdfEnabled',
+        'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems',
       )
       .lean();
 
@@ -266,6 +268,9 @@ export class RestaurantsService {
       isMenuPdfEnabled: Boolean(
         hasActivePlan && (organization?.subscriptionPlan as any)?.isMenuPdfEnabled,
       ),
+      showOnlyMenuItems: Boolean(
+        hasActivePlan && (organization?.subscriptionPlan as any)?.showOnlyMenuItems,
+      ),
     };
   }
 
@@ -273,7 +278,7 @@ export class RestaurantsService {
     const restaurant = await this.restaurantModel
       .findById(id)
       .select(
-        'name logo address phone email gst_no vat_no cr_number receipt_header_note taxEnabled taxRate taxType vatEnabled vatRate vatType menuPdf organizationId isActive',
+        'name description logo address phone email gst_no vat_no cr_number receipt_header_note taxEnabled taxRate taxType vatEnabled vatRate vatType menuPdf organizationId isActive',
       );
     if (!restaurant) {
       throw new NotFoundException('Restaurant not found');

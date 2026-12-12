@@ -3,11 +3,13 @@ import { Outlet, Navigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { useAuth } from '../contexts/AuthContext';
+import useSubscription from '../hooks/useSubscription';
 import ReleaseNotesModal from './ReleaseNotesModal';
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, loading } = useAuth();
+  const { showOnlyMenuItems } = useSubscription();
 
   if (loading) {
     return (
@@ -22,7 +24,12 @@ export default function Layout() {
   }
 
   if (['captain', 'kitchen', 'manager', 'staff'].includes(user.role)) {
-    return <Navigate to="/staff/orders" replace />;
+    return (
+      <Navigate
+        to={showOnlyMenuItems ? '/staff/menu' : '/staff/orders'}
+        replace
+      />
+    );
   }
 
   return (

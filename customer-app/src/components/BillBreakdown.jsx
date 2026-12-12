@@ -80,18 +80,25 @@ export default function BillBreakdown({
 
   return (
     <div
-      className={`rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs transition-shadow ${className}`}
+      style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+      className={`border border-border bg-surface p-4 sm:p-5 shadow-xs transition-shadow ${className}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border/80">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-50 text-primary">
+          <div
+            style={{ borderRadius: 'var(--qr-radius-sm, 8px)' }}
+            className="flex h-7 w-7 items-center justify-center bg-primary-50 text-primary"
+          >
             <HiReceiptTax size={16} />
           </div>
           <h3 className="text-sm font-bold text-text tracking-tight">{title}</h3>
         </div>
         {totalItemCount > 0 && (
-          <span className="rounded-full bg-surface-cool px-2.5 py-0.5 text-[11px] font-semibold text-text-secondary border border-border/60">
+          <span
+            style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+            className="bg-surface-cool px-2.5 py-0.5 text-[11px] font-semibold text-text-secondary border border-border/60"
+          >
             {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
           </span>
         )}

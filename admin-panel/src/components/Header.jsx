@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import useSubscription from '../hooks/useSubscription';
 import { useNavigate } from 'react-router-dom';
 import { HiOutlineMenu, HiOutlineLogout, HiOutlineUser, HiSparkles } from 'react-icons/hi';
 import { APP_VERSION } from '../config/version';
 
 export default function Header({ setSidebarOpen }) {
   const { user, logout } = useAuth();
+  const { showOnlyMenuItems } = useSubscription();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -35,7 +37,9 @@ export default function Header({ setSidebarOpen }) {
       </button>
 
       <div className="hidden lg:block">
-        <h1 className="text-lg font-semibold text-slate-800">Dashboard</h1>
+        <h1 className="text-lg font-semibold text-slate-800">
+          {showOnlyMenuItems ? 'Menu Management' : 'Dashboard'}
+        </h1>
       </div>
 
       <div className="flex items-center gap-3">
