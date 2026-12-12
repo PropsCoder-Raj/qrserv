@@ -10,6 +10,7 @@ import {
   HiOutlineChartBar,
   HiOutlineQrcode,
   HiOutlinePrinter,
+  HiOutlineColorSwatch,
 } from 'react-icons/hi';
 import {
   APP_VERSION,
@@ -66,6 +67,8 @@ function renderItemIcon(iconType) {
       return <HiOutlineQrcode {...iconProps} />;
     case 'printer':
       return <HiOutlinePrinter {...iconProps} />;
+    case 'design':
+      return <HiOutlineColorSwatch {...iconProps} />;
     default:
       return <HiSparkles {...iconProps} />;
   }
