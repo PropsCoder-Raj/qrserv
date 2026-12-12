@@ -32,7 +32,7 @@ export default function App() {
           duration: 2500,
           style: {
             fontSize: '14px',
-            borderRadius: '12px',
+            borderRadius: 'var(--qr-radius, 12px)',
             padding: '12px 16px',
             fontFamily: 'var(--qr-font, inherit)',
             background: 'var(--color-surface)',

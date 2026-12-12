@@ -27,7 +27,8 @@ export class RestaurantsService {
     path: 'organizationId',
     populate: {
       path: 'subscriptionPlan',
-      select: 'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems name',
+      select:
+        'isPaymentGatewayAllocated isMenuPdfEnabled showOnlyMenuItems name maxTables customerDataAccess',
     },
   };
 

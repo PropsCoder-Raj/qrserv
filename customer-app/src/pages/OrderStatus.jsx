@@ -23,6 +23,8 @@ import { formatCurrency, roundTo3 } from '../utils/formatCurrency';
 import { computeTaxBreakdown } from '../utils/tax';
 import BillBreakdown from '../components/BillBreakdown';
 import { getOrderBillBreakdown } from '../utils/billCalculator';
+import { useStoreTheme } from '../contexts/StoreThemeContext';
+import { getButtonStyleProps } from '../utils/designTheme';
 
 const STATUS_STEPS = [
   { key: 'pending', label: 'Order Placed', icon: HiOutlineClock, color: '#f59e0b' },
@@ -85,6 +87,9 @@ const buildOrderTax = (order) => {
 export default function OrderStatus() {
   const { orderId } = useParams();
   const navigate = useNavigate();
+  const { design, setThemeRestaurantId } = useStoreTheme();
+  const buttonStyle = design?.classicConfig?.shape?.buttonStyle;
+  const actionButtonStyle = getButtonStyleProps(buttonStyle);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [menuCategories, setMenuCategories] = useState([]);
@@ -104,6 +109,10 @@ export default function OrderStatus() {
       const res = await orderService.getStatus(orderId);
       const nextOrder = res.data.data;
       setOrder(nextOrder);
+      const orderRestId = nextOrder?.restaurantId?._id || nextOrder?.restaurantId;
+      if (orderRestId) {
+        setThemeRestaurantId(String(orderRestId));
+      }
       if (!editingItems && nextOrder?.items) {
         setDraftItems(toDraftItems(nextOrder.items));
       }
@@ -250,13 +259,15 @@ export default function OrderStatus() {
         <div className="mx-auto flex max-w-lg items-center justify-between mb-4">
           <button
             onClick={() => navigate(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white"
+            style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+            className="flex h-9 w-9 items-center justify-center bg-white/20 text-white"
           >
             <HiArrowLeft size={18} />
           </button>
           <button
             onClick={() => navigate('/')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white"
+            style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+            className="flex h-9 w-9 items-center justify-center bg-white/20 text-white"
           >
             <HiOutlineHome size={18} />
           </button>
@@ -301,7 +312,10 @@ export default function OrderStatus() {
 
       {/* Status Card */}
       <div className="mx-auto -mt-10 max-w-lg px-4">
-        <div className="rounded-2xl bg-surface p-6 shadow-lg border border-border">
+        <div
+          style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+          className="bg-surface p-6 shadow-lg border border-border"
+        >
           {isCancelled ? (
             <div className="text-center py-4">
               <HiOutlineXCircle size={48} className="mx-auto text-danger" />
@@ -382,14 +396,18 @@ export default function OrderStatus() {
 
           {/* Items & Price Distribution */}
           {order.items && order.items.length > 0 && (
-            <div className="mt-4 rounded-xl bg-surface-cool p-4">
+            <div
+              style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+              className="mt-4 bg-surface-cool p-4"
+            >
               <div className="mb-2 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-text">Order Items</h3>
                 {canEditItems && (
                   <button
                     type="button"
                     onClick={openItemEditor}
-                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white"
+                    style={actionButtonStyle}
+                    className="px-3 py-1.5 text-xs font-bold"
                   >
                     Edit Items
                   </button>
@@ -469,7 +487,10 @@ export default function OrderStatus() {
           )}
 
           {editingItems && (
-            <div className="mt-3 rounded-xl bg-surface-cool p-4">
+            <div
+              style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+              className="mt-3 bg-surface-cool p-4"
+            >
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-text">
                   Update Items
@@ -487,7 +508,8 @@ export default function OrderStatus() {
                 value={itemSearch}
                 onChange={(event) => setItemSearch(event.target.value)}
                 placeholder="Search category or menu item..."
-                className="mb-3 w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
+                style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                className="mb-3 w-full border border-border bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
               />
               <div className="max-h-80 space-y-4 overflow-y-auto pr-1">
                 {filteredMenuCategories.length === 0 ? (
@@ -562,7 +584,8 @@ export default function OrderStatus() {
                 type="button"
                 onClick={handleUpdateItems}
                 disabled={updatingItems}
-                className="mt-3 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white disabled:opacity-60"
+                style={actionButtonStyle}
+                className="mt-3 w-full px-4 py-3 text-sm font-bold disabled:opacity-60"
               >
                 {updatingItems ? 'Updating...' : 'Update Order'}
               </button>
@@ -588,7 +611,8 @@ export default function OrderStatus() {
             <button
               type="button"
               onClick={() => generateBillPdf(order)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white"
+              style={actionButtonStyle}
+              className="mt-3 flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-bold"
             >
               <HiOutlineDownload size={18} />
               Download PDF

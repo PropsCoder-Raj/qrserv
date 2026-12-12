@@ -16,6 +16,7 @@ import {
   resolveAssetUrl,
 } from '../../utils/designTheme';
 import { SAMPLE_CATEGORIES } from './sampleMenu';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 function DietaryBadge({ isVeg }) {
   return (
@@ -125,6 +126,7 @@ export default function ClassicMenuTheme({
     <div
       style={{
         ...cssVars,
+        '--qr-font': '"Rubik", system-ui, -apple-system, sans-serif',
         fontFamily: 'var(--qr-font)',
         backgroundColor: 'var(--qr-bg)',
         color: 'var(--qr-text)',
@@ -440,7 +442,7 @@ export default function ClassicMenuTheme({
                         <div className="mt-2.5 flex items-center justify-between gap-2">
                           <div>
                             <div className="text-xs font-bold">
-                              ₹{item.price.toFixed(0)}
+                              {formatCurrency(item.price)}
                             </div>
                             <div
                               className="mt-0.5 flex items-center gap-0.5 text-[10px]"
@@ -462,16 +464,18 @@ export default function ClassicMenuTheme({
                             </button>
                           ) : (
                             <div
-                              style={{
-                                backgroundColor: 'var(--qr-primary)',
-                                borderRadius: 'var(--qr-btn-radius)',
-                              }}
-                              className="inline-flex items-center gap-1 px-1 py-0.5 text-white"
+                              style={primaryButtonStyle}
+                              className="inline-flex items-center gap-1 px-1 py-0.5"
                             >
                               <button
                                 type="button"
                                 onClick={() => updateCart(item._id, -1)}
-                                className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-black/15"
+                                style={{ borderRadius: 'var(--qr-btn-radius)' }}
+                                className={`flex h-5 w-5 items-center justify-center ${
+                                  shape.buttonStyle === 'outline'
+                                    ? 'hover:bg-black/5'
+                                    : 'hover:bg-black/15'
+                                }`}
                               >
                                 <HiMinus size={11} />
                               </button>
@@ -481,7 +485,12 @@ export default function ClassicMenuTheme({
                               <button
                                 type="button"
                                 onClick={() => updateCart(item._id, 1)}
-                                className="flex h-5 w-5 items-center justify-center rounded-full hover:bg-black/15"
+                                style={{ borderRadius: 'var(--qr-btn-radius)' }}
+                                className={`flex h-5 w-5 items-center justify-center ${
+                                  shape.buttonStyle === 'outline'
+                                    ? 'hover:bg-black/5'
+                                    : 'hover:bg-black/15'
+                                }`}
                               >
                                 <HiPlus size={11} />
                               </button>
@@ -542,7 +551,7 @@ export default function ClassicMenuTheme({
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold">
-                ₹{cartSummary.total.toFixed(0)}
+                {formatCurrency(cartSummary.total)}
               </span>
               <span className="text-[11px] font-semibold text-white/90">
                 View Cart →

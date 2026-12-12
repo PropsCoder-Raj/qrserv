@@ -8,6 +8,7 @@ import restaurantService from '../services/restaurantService';
 import tableService from '../services/tableService';
 import designService from '../services/designService';
 import { useCart } from '../contexts/CartContext';
+import { useStoreTheme } from '../contexts/StoreThemeContext';
 import Loader from '../components/Loader';
 import StorefrontThemeRenderer from '../components/themes/StorefrontThemeRenderer';
 import { DEFAULT_CLASSIC_CONFIG, mergeClassicConfig } from '../utils/designTheme';
@@ -49,6 +50,7 @@ export default function Menu() {
     setShowOnlyMenuItemsInfo,
     syncMenuPrices,
   } = useCart();
+  const { syncDesign } = useStoreTheme();
   const [menu, setMenu] = useState([]);
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [waiterCooldown, setWaiterCooldown] = useState(false);
@@ -117,10 +119,13 @@ export default function Menu() {
       const res = await designService.getByRestaurant(restaurantId);
       const data = res.data?.data;
       if (data) {
-        setStoreDesign({
-          activeTheme: data.activeTheme || 'classic',
-          classicConfig: mergeClassicConfig(data.classicConfig),
-        });
+        const synced = syncDesign(restaurantId, data);
+        setStoreDesign(
+          synced || {
+            activeTheme: data.activeTheme || 'classic',
+            classicConfig: mergeClassicConfig(data.classicConfig),
+          },
+        );
       }
     } catch {
       // Silently fall back to Classic defaults if design config cannot be fetched
@@ -229,16 +234,24 @@ export default function Menu() {
   ];
 
   // tone "dark" sits on the coloured banner; "light" sits on a surface and follows the theme colours.
-  const renderOrderTypeToggle = ({ tone = 'dark', containerClassName = '' } = {}) => {
+  const renderOrderTypeToggle = ({
+    tone = 'dark',
+    containerClassName = '',
+    pill = false,
+  } = {}) => {
     if (hasTable || showOnlyMenuItems) return null;
     const onLight = tone === 'light';
+    const radius = pill ? '9999px' : 'var(--qr-btn-radius, 9999px)';
 
     return (
       <div
         role="group"
         aria-label="Order type"
-        style={onLight ? { backgroundColor: 'var(--qr-border)' } : undefined}
-        className={`inline-flex rounded-full p-1 ${onLight ? '' : 'bg-white/15'} ${containerClassName}`.trim()}
+        style={{
+          ...(onLight ? { backgroundColor: 'var(--qr-border)' } : {}),
+          borderRadius: radius,
+        }}
+        className={`inline-flex p-1 ${onLight ? '' : 'bg-white/15'} ${containerClassName}`.trim()}
       >
         {orderTypeOptions.map((option) => {
           const isActive = orderType === option.value;
@@ -246,10 +259,12 @@ export default function Menu() {
             ? {
                 backgroundColor: isActive ? 'var(--qr-primary)' : 'transparent',
                 color: isActive ? '#FFFFFF' : 'var(--qr-text)',
+                borderRadius: radius,
               }
             : {
                 backgroundColor: isActive ? '#FFFFFF' : 'transparent',
                 color: isActive ? 'var(--qr-primary)' : 'rgba(255,255,255,0.85)',
+                borderRadius: radius,
               };
           return (
             <button
@@ -258,7 +273,7 @@ export default function Menu() {
               aria-pressed={isActive}
               onClick={() => setCartOrderType(option.value)}
               style={style}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${isActive ? 'shadow-sm' : ''}`}
+              className={`px-3 py-1.5 text-xs font-semibold transition ${isActive ? 'shadow-sm' : ''}`}
             >
               {option.label}
             </button>

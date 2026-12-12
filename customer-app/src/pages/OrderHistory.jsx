@@ -7,6 +7,8 @@ import orderService from '../services/orderService';
 import Loader from '../components/Loader';
 import generateBillPdf from '../utils/generateBillPdf';
 import { formatCurrency } from '../utils/formatCurrency';
+import { useStoreTheme } from '../contexts/StoreThemeContext';
+import { getButtonStyleProps } from '../utils/designTheme';
 
 const STATUS_COLORS = {
   pending: 'bg-yellow-100 text-yellow-700',
@@ -18,6 +20,8 @@ const STATUS_COLORS = {
 
 export default function OrderHistory() {
   const navigate = useNavigate();
+  const { design, setThemeRestaurantId } = useStoreTheme();
+  const actionButtonStyle = getButtonStyleProps(design?.classicConfig?.shape?.buttonStyle);
   const [phone, setPhone] = useState(localStorage.getItem('customerPhone') || '');
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -34,7 +38,12 @@ export default function OrderHistory() {
     setLoading(true);
     try {
       const res = await orderService.getHistory(phoneNumber);
-      setOrders(res.data.data || res.data);
+      const list = res.data.data || res.data || [];
+      setOrders(list);
+      if (!design && list[0]?.restaurantId) {
+        const restId = list[0].restaurantId?._id || list[0].restaurantId;
+        if (restId) setThemeRestaurantId(String(restId));
+      }
       setSearched(true);
     } catch {
       toast.error('Failed to load order history');
@@ -76,7 +85,8 @@ export default function OrderHistory() {
         <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-cool text-text-secondary"
+            style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+            className="flex h-9 w-9 items-center justify-center bg-surface-cool text-text-secondary"
           >
             <HiArrowLeft size={18} />
           </button>
@@ -96,12 +106,14 @@ export default function OrderHistory() {
               placeholder="Enter phone number"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="flex-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
+              style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+              className="flex-1 border border-border bg-surface px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-white disabled:opacity-60"
+              style={actionButtonStyle}
+              className="flex items-center gap-1.5 px-4 py-3 text-sm font-medium disabled:opacity-60"
             >
               <HiOutlineSearch size={16} />
               Search
@@ -134,7 +146,8 @@ export default function OrderHistory() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
                 onClick={() => navigate(`/order/${order._id}`)}
-                className="cursor-pointer rounded-2xl border border-border bg-surface p-4 active:scale-[0.98] transition-transform"
+                style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+                className="cursor-pointer border border-border bg-surface p-4 active:scale-[0.98] transition-transform"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -146,7 +159,8 @@ export default function OrderHistory() {
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+                    className={`px-2.5 py-1 text-xs font-semibold ${
                       STATUS_COLORS[order.status] || 'bg-gray-100 text-gray-700'
                     }`}
                   >
@@ -169,7 +183,8 @@ export default function OrderHistory() {
                       <button
                         type="button"
                         onClick={(e) => handleDownloadBill(e, order)}
-                        className="flex items-center gap-1 rounded-lg border border-primary/20 px-2 py-1 text-xs font-semibold text-primary"
+                        style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                        className="flex items-center gap-1 border border-primary/20 px-2 py-1 text-xs font-semibold text-primary"
                       >
                         <HiOutlineDownload size={14} />
                         PDF

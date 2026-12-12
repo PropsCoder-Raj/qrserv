@@ -560,9 +560,13 @@ export default function Subscriptions() {
           </div>
 
           <div className="flex items-center justify-between rounded-lg border border-stroke px-4 py-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700">Show Only Menu Items (Customer App)</label>
-              <p className="text-xs text-slate-500">Turn this on to show only menu items in the customer app and hide add-to-cart and cart options.</p>
+            <div className="pr-4">
+              <label className="block text-sm font-medium text-slate-700">
+                Show Only Menu Items (Menu-Only Mode)
+              </label>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Turn this on to disable ordering: the customer app will show only menu items (hiding add-to-cart and cart options), and the admin panel will hide Dashboard, Coupons, Orders, and Order Analytics.
+              </p>
             </div>
             <button
               type="button"
@@ -574,7 +578,7 @@ export default function Subscriptions() {
               }
               className={toggleCls(form.showOnlyMenuItems)}
               aria-pressed={form.showOnlyMenuItems}
-              title="Toggle menu-only mode in customer app"
+              title="Toggle menu-only mode in customer app and admin panel"
             >
               <span className={toggleDot(form.showOnlyMenuItems)} />
             </button>

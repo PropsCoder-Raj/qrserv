@@ -5,7 +5,7 @@ import { useCart } from '../contexts/CartContext';
 import ItemCustomizationModal from './ItemCustomizationModal';
 import { getMenuItemSalePrice, getMenuItemDiscountLabel } from '../utils/menuItemPricing';
 import { formatCurrency } from '../utils/formatCurrency';
-import { mergeClassicConfig } from '../utils/designTheme';
+import { getButtonStyleProps, mergeClassicConfig } from '../utils/designTheme';
 
 export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = false }) {
   const {
@@ -70,20 +70,8 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
       : `${import.meta.env.VITE_API_URL || ''}${item.image}`
     : '';
 
-  const actionButtonStyle =
-    shape.buttonStyle === 'outline'
-      ? {
-          backgroundColor: 'transparent',
-          color: 'var(--qr-primary, var(--color-primary))',
-          border: '1.5px solid var(--qr-primary, var(--color-primary))',
-          borderRadius: 'var(--qr-btn-radius, 8px)',
-        }
-      : {
-          backgroundColor: 'var(--qr-primary, var(--color-primary))',
-          color: '#FFFFFF',
-          border: '1.5px solid var(--qr-primary, var(--color-primary))',
-          borderRadius: 'var(--qr-btn-radius, 8px)',
-        };
+  const actionButtonStyle = getButtonStyleProps(shape.buttonStyle);
+  const isOutline = shape.buttonStyle === 'outline';
 
   return (
     <Motion.div
@@ -95,8 +83,10 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
         borderColor: 'var(--qr-border, var(--color-border))',
         borderRadius: 'var(--qr-radius, 16px)',
       }}
-      className={`border p-3 shadow-sm ${
-        isGrid ? 'flex flex-col justify-between gap-2.5' : 'flex justify-between gap-3'
+      className={`border p-3 shadow-xs transition ${
+        isGrid
+          ? 'flex flex-col justify-between gap-2.5'
+          : 'flex items-stretch justify-between gap-3'
       }`}
     >
       {isGrid && imageSrc ? (
@@ -104,29 +94,30 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
           src={imageSrc}
           alt={item.name}
           style={{ borderRadius: 'var(--qr-radius-sm, 10px)' }}
-          className="h-28 w-full object-cover"
+          className="h-24 w-full object-cover"
         />
       ) : null}
 
-      <div className="min-w-0 flex-1 flex flex-col justify-between">
+      <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div>
           <div className="flex items-start gap-1.5">
             {layout.showDietaryBadges && (
               <span
-                className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-sm border ${
-                  item.isVeg ? 'border-green-600' : 'border-red-600'
+                className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${
+                  item.isVeg ? 'border-emerald-600' : 'border-red-600'
                 }`}
+                title={item.isVeg ? 'Veg' : 'Non-Veg'}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    item.isVeg ? 'bg-green-600' : 'bg-red-600'
+                    item.isVeg ? 'bg-emerald-600' : 'bg-red-600'
                   }`}
                 />
               </span>
             )}
             <h3
               style={{ color: 'var(--qr-text, var(--color-text))' }}
-              className={`${isGrid ? 'line-clamp-2' : 'truncate'} text-sm font-semibold leading-tight`}
+              className="line-clamp-2 text-xs font-semibold leading-snug"
             >
               {item.name}
             </h3>
@@ -134,7 +125,7 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
           {layout.showDescriptions && item.description && (
             <p
               style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-              className="mt-1 line-clamp-2 text-xs"
+              className="mt-1 line-clamp-2 text-[11px] leading-relaxed"
             >
               {item.description}
             </p>
@@ -142,7 +133,7 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
           {layout.showDescriptions && item.ingredients && !isGrid && (
             <p
               style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-              className="mt-1 line-clamp-2 text-xs"
+              className="mt-1 line-clamp-2 text-[11px] leading-relaxed"
             >
               <span className="font-medium">Ingredients: </span>
               {item.ingredients}
@@ -151,31 +142,34 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
         </div>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
+          <div className="min-w-0">
+            <div
               style={{ color: 'var(--qr-text, var(--color-text))' }}
-              className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-bold"
+              className="flex flex-wrap items-baseline gap-x-1.5 text-xs font-bold"
             >
               <span className={hasPriceDrop ? 'text-green-700' : ''}>
-                {formatCurrency(salePrice)}
+                {formatCurrency(salePrice, 3)}
               </span>
               {hasPriceDrop && (
                 <del
                   style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-                  className="text-xs font-normal"
+                  className="text-[11px] font-normal"
                 >
-                  {formatCurrency(item.price)}
+                  {formatCurrency(item.price, 3)}
                 </del>
               )}
               {hasPriceDrop && (
-                <span className="rounded bg-green-100 px-1 py-0.5 text-[10px] font-semibold text-green-700">
+                <span
+                  style={{ borderRadius: shape.borderRadius === 'none' ? '0px' : '4px' }}
+                  className="bg-green-100 px-1 py-0.5 text-[10px] font-semibold text-green-700"
+                >
                   {getMenuItemDiscountLabel(item)}
                 </span>
               )}
               {isLiquor && vatEnabled && vatType === 'inclusive' && (
                 <span
                   style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-                  className="ml-1 text-[10px] font-normal"
+                  className="text-[10px] font-normal"
                 >
                   (incl. VAT)
                 </span>
@@ -183,66 +177,73 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
               {!isLiquor && taxEnabled && taxType === 'inclusive' && (
                 <span
                   style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-                  className="ml-1 text-[10px] font-normal"
+                  className="text-[10px] font-normal"
                 >
                   (incl. tax)
                 </span>
               )}
-            </span>
-            {item.preparationTime > 0 && !isGrid && (
-              <span
+            </div>
+            {item.preparationTime > 0 && (
+              <div
                 style={{ color: 'var(--qr-text-muted, var(--color-text-light))' }}
-                className="flex items-center gap-0.5 text-xs"
+                className="mt-0.5 flex items-center gap-0.5 text-[10px]"
               >
-                <HiOutlineClock size={12} />
-                {item.preparationTime} min
-              </span>
+                <HiOutlineClock size={10} />
+                {item.preparationTime}m
+              </div>
             )}
           </div>
 
           {!showOnlyMenuItems && (hasCustomization ? (
             <Motion.button
               whileTap={{ scale: 0.92 }}
+              type="button"
               onClick={handleAdd}
               style={actionButtonStyle}
-              className="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide shadow-sm"
+              className="flex shrink-0 items-center gap-1 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide transition hover:opacity-90"
             >
-              <HiOutlineAdjustments size={13} />
+              <HiOutlineAdjustments size={12} />
               {qty > 0 ? `(${qty})` : isGrid ? 'Add' : 'Customize'}
             </Motion.button>
           ) : qty === 0 ? (
             <Motion.button
               whileTap={{ scale: 0.92 }}
+              type="button"
               onClick={handleAdd}
               style={actionButtonStyle}
-              className="shrink-0 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide shadow-sm"
+              className="shrink-0 px-3 py-1 text-[11px] font-bold uppercase tracking-wide transition hover:opacity-90"
             >
               Add
             </Motion.button>
           ) : (
             <div
-              style={{
-                backgroundColor: 'var(--qr-primary, var(--color-primary))',
-                borderRadius: 'var(--qr-btn-radius, 8px)',
-              }}
-              className="flex shrink-0 items-center gap-1 px-1 py-0.5 shadow-sm"
+              style={actionButtonStyle}
+              className="inline-flex shrink-0 items-center gap-1 px-1 py-0.5"
             >
               <Motion.button
                 whileTap={{ scale: 0.85 }}
+                type="button"
                 onClick={() => updateQuantity(cartItem.cartItemId, qty - 1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-white hover:bg-black/15"
+                style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                className={`flex h-5 w-5 items-center justify-center ${
+                  isOutline ? 'hover:bg-black/5' : 'hover:bg-black/15'
+                }`}
               >
-                <HiMinus size={14} />
+                <HiMinus size={11} />
               </Motion.button>
-              <span className="min-w-[18px] text-center text-sm font-bold text-white">
+              <span className="min-w-[14px] text-center text-[11px] font-bold">
                 {qty}
               </span>
               <Motion.button
                 whileTap={{ scale: 0.85 }}
+                type="button"
                 onClick={handleAdd}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-white hover:bg-black/15"
+                style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                className={`flex h-5 w-5 items-center justify-center ${
+                  isOutline ? 'hover:bg-black/5' : 'hover:bg-black/15'
+                }`}
               >
-                <HiPlus size={14} />
+                <HiPlus size={11} />
               </Motion.button>
             </div>
           ))}
@@ -253,14 +254,15 @@ export default function MenuItemCard({ item, designConfig, showOnlyMenuItems = f
         <img
           src={imageSrc}
           alt={item.name}
-          style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
-          className="h-24 w-24 flex-shrink-0 object-cover"
+          style={{ borderRadius: 'var(--qr-radius-sm, 10px)' }}
+          className="h-20 w-20 shrink-0 object-cover"
         />
       ) : null}
 
       {!showOnlyMenuItems && customizing && (
         <ItemCustomizationModal
           item={item}
+          buttonStyle={shape.buttonStyle}
           onClose={() => setCustomizing(false)}
           onConfirm={handleConfirmCustomization}
         />

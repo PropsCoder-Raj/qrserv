@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HiOutlineSearch,
   HiX,
-  HiOutlineLocationMarker,
-  HiOutlineBell,
   HiOutlineClock,
+  HiOutlineIdentification,
+  HiOutlineReceiptTax,
+  HiOutlineBadgeCheck,
 } from 'react-icons/hi';
 import { MdTableBar, MdPeople } from 'react-icons/md';
 import ArtisanItemCard from '../ArtisanItemCard';
@@ -38,14 +39,10 @@ export default function ArtisanMenuTheme({
   receiptHeaderNote,
   gstNo,
   vatNo,
-  hasTable,
   tableId,
   tableNumber,
   tableCapacity,
   renderOrderTypeToggle,
-  waiterCooldown,
-  callingWaiter,
-  handleCallWaiter,
   onNavigateOrders,
   searchOpen,
   setSearchOpen,
@@ -61,6 +58,7 @@ export default function ArtisanMenuTheme({
   const safeConfig = useMemo(() => mergeClassicConfig(designConfig), [designConfig]);
   const cssVars = useMemo(() => buildClassicCssVars(safeConfig), [safeConfig]);
   const { layout, shape, branding } = safeConfig;
+  const isGrid = layout.itemViewMode === 'grid';
 
   const [vegOnly, setVegOnly] = useState(false);
   const [currentCategory, setCurrentCategory] = useState(activeCategory);
@@ -74,11 +72,22 @@ export default function ArtisanMenuTheme({
   useEffect(() => {
     const container = tabsRef.current;
     const el = activeTabRef.current;
-    if (!container || !el) return;
-    container.scrollTo({
-      left: el.offsetLeft - container.offsetWidth / 2 + el.offsetWidth / 2,
-      behavior: 'smooth',
+    if (!container || !el) return undefined;
+    const rafId = requestAnimationFrame(() => {
+      const containerRect = container.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const left =
+        container.scrollLeft +
+        (elRect.left - containerRect.left) -
+        container.clientWidth / 2 +
+        elRect.width / 2;
+      const maxLeft = Math.max(0, container.scrollWidth - container.clientWidth);
+      container.scrollTo({
+        left: Math.max(0, Math.min(left, maxLeft)),
+        behavior: 'smooth',
+      });
     });
+    return () => cancelAnimationFrame(rafId);
   }, [currentCategory]);
 
   const handleSelect = (id) => {
@@ -125,30 +134,35 @@ export default function ArtisanMenuTheme({
   const logoSrc = resolveAssetUrl(branding.logoUrl || restaurantLogo);
   const coverSrc = resolveAssetUrl(branding.backgroundImageUrl);
   const name = restaurantName || 'Menu';
-  const showHeaderActions = hasTable || !showOnlyMenuItems;
-  const actions = showHeaderActions ? (
+  const actions = !showOnlyMenuItems ? (
     <div
       className={`absolute right-4 flex items-center gap-2 ${
         layout.showBanner ? 'top-4' : 'top-8'
       }`}
     >
-      {hasTable && (
-        <FloatingAction
-          onClick={handleCallWaiter}
-          disabled={waiterCooldown || callingWaiter}
-          title={waiterCooldown ? 'Waiter has been notified' : 'Call waiter'}
-        >
-          <HiOutlineBell size={18} />
-        </FloatingAction>
-      )}
-      {!showOnlyMenuItems && (
-        <FloatingAction onClick={onNavigateOrders} title="My orders">
-          <HiOutlineClock size={18} />
-        </FloatingAction>
-      )}
+      <FloatingAction onClick={onNavigateOrders} title="My orders">
+        <HiOutlineClock size={18} />
+      </FloatingAction>
     </div>
   ) : null;
   const tableLabel = tableNumber ? `#${tableNumber}` : tableId ? `#${tableId.slice(-4)}` : '';
+  const registrationItems = [
+    crNumber && {
+      key: 'cr',
+      icon: <HiOutlineIdentification size={14} className="shrink-0" />,
+      text: `CR No.: ${crNumber}`,
+    },
+    gstNo && {
+      key: 'gst',
+      icon: <HiOutlineReceiptTax size={14} className="shrink-0" />,
+      text: `GST No.: ${gstNo}`,
+    },
+    vatNo && {
+      key: 'vat',
+      icon: <HiOutlineBadgeCheck size={14} className="shrink-0" />,
+      text: `VAT No.: ${vatNo}`,
+    },
+  ].filter(Boolean);
 
   return (
     <div
@@ -224,42 +238,44 @@ export default function ArtisanMenuTheme({
                 </div>
               </div>
 
-              {(tableLabel || !showOnlyMenuItems || crNumber || gstNo || vatNo) && (
+              {(tableLabel || !showOnlyMenuItems || registrationItems.length > 0) && (
                 <div
                   style={{ borderColor: 'var(--qr-border)', color: 'var(--qr-text-muted)' }}
-                  className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-dashed pt-3.5 text-[12.5px]"
+                  className="mt-4 space-y-2 border-t border-dashed pt-3.5 text-[12.5px]"
                 >
-                  {tableLabel ? (
-                    <>
-                      <span
-                        style={{ color: 'var(--qr-text)' }}
-                        className="inline-flex items-center gap-1.5 font-medium"
-                      >
-                        <MdTableBar size={15} />
-                        Table {tableLabel}
-                      </span>
-                      {tableCapacity > 0 && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <MdPeople size={15} />
-                          {tableCapacity} seats
-                        </span>
+                  {(tableLabel || !showOnlyMenuItems) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                      {tableLabel ? (
+                        <>
+                          <span
+                            style={{ color: 'var(--qr-text)' }}
+                            className="inline-flex items-center gap-1.5 font-medium"
+                          >
+                            <MdTableBar size={15} />
+                            Table {tableLabel}
+                          </span>
+                          {tableCapacity > 0 && (
+                            <span className="inline-flex items-center gap-1.5">
+                              <MdPeople size={15} />
+                              {tableCapacity} seats
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        renderOrderTypeToggle({ tone: 'light', pill: true })
                       )}
-                    </>
-                  ) : (
-                    !showOnlyMenuItems && renderOrderTypeToggle({ tone: 'light' })
+                    </div>
                   )}
-                  {[
-                    crNumber && `CR No.: ${crNumber}`,
-                    gstNo && `GST No.: ${gstNo}`,
-                    vatNo && `VAT No.: ${vatNo}`,
-                  ]
-                    .filter(Boolean)
-                    .map((text) => (
-                      <span key={text} className="inline-flex items-center gap-1.5">
-                        <HiOutlineLocationMarker size={13} />
-                        {text}
-                      </span>
-                    ))}
+                  {registrationItems.length > 0 && (
+                    <div className="flex flex-col gap-1">
+                      {registrationItems.map(({ key, icon, text }) => (
+                        <span key={key} className="inline-flex items-center gap-1.5">
+                          {icon}
+                          {text}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -320,7 +336,7 @@ export default function ArtisanMenuTheme({
                   WebkitMaskImage:
                     'linear-gradient(to right, #000 calc(100% - 2.5rem), transparent)',
                 }}
-                className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-8"
+                className="relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-8"
               >
                 {categories.map((cat) => {
                   const isActive = currentCategory === cat._id;
@@ -426,7 +442,7 @@ export default function ArtisanMenuTheme({
                     {category.items?.length} items
                   </span>
                 </div>
-                <div>
+                <div className={isGrid ? 'grid grid-cols-2 gap-3 pt-3' : ''}>
                   {category.items?.map((item) => (
                     <ArtisanItemCard
                       key={item._id}
@@ -442,7 +458,7 @@ export default function ArtisanMenuTheme({
         </div>
       </div>
 
-      {!showOnlyMenuItems && <CartBar buttonStyle={shape.buttonStyle} />}
+      {!showOnlyMenuItems && <CartBar buttonStyle={shape.buttonStyle} decimals={3} />}
     </div>
   );
 }

@@ -12,15 +12,20 @@ import {
 } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 import { useCart } from '../contexts/CartContext';
+import { useStoreTheme } from '../contexts/StoreThemeContext';
 import orderService from '../services/orderService';
 import couponService from '../services/couponService';
 import restaurantService from '../services/restaurantService';
 import { formatCurrency } from '../utils/formatCurrency';
 import { calculateBillBreakdown } from '../utils/billCalculator';
+import { getButtonStyleProps } from '../utils/designTheme';
 import BillBreakdown from '../components/BillBreakdown';
 
 export default function Cart() {
   const navigate = useNavigate();
+  const { design } = useStoreTheme();
+  const buttonStyle = design?.classicConfig?.shape?.buttonStyle;
+  const actionButtonStyle = getButtonStyleProps(buttonStyle);
   const {
     items,
     restaurantId,
@@ -213,7 +218,8 @@ export default function Cart() {
         <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate(-1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-cool text-text-secondary"
+            style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+            className="flex h-9 w-9 items-center justify-center bg-surface-cool text-text-secondary"
           >
             <HiArrowLeft size={18} />
           </button>
@@ -221,7 +227,10 @@ export default function Cart() {
             <h1 className="text-lg font-bold text-text">Your Cart</h1>
           </div>
           {!hasTable && !showOnlyMenuItems && (
-            <div className="inline-flex rounded-full bg-surface-cool p-1">
+            <div
+              style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+              className="inline-flex bg-surface-cool p-1"
+            >
               {orderTypeOptions.map((option) => {
                 const isActive = orderType === option.value;
                 return (
@@ -229,7 +238,8 @@ export default function Cart() {
                     key={option.value}
                     type="button"
                     onClick={() => setCartOrderType(option.value)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${isActive
+                    style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+                    className={`px-3 py-1 text-xs font-medium transition ${isActive
                         ? 'bg-surface text-text shadow-sm'
                         : 'text-text-light'
                       }`}
@@ -255,7 +265,8 @@ export default function Cart() {
             </p>
             <button
               onClick={() => navigate(restaurantId ? `/restaurant/${restaurantId}` : -1)}
-              className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white"
+              style={actionButtonStyle}
+              className="mt-6 px-6 py-2.5 text-sm font-medium"
             >
               Browse Menu
             </button>
@@ -271,7 +282,8 @@ export default function Cart() {
             </p>
             <button
               onClick={() => navigate(-1)}
-              className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white"
+              style={actionButtonStyle}
+              className="mt-6 px-6 py-2.5 text-sm font-medium"
             >
               Browse Menu
             </button>
@@ -288,7 +300,8 @@ export default function Cart() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20, height: 0 }}
-                    className="flex flex-col gap-2 rounded-2xl bg-surface p-4 border border-border"
+                    style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+                    className="flex flex-col gap-2 bg-surface p-4 border border-border"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex-1 min-w-0">
@@ -336,12 +349,16 @@ export default function Cart() {
                         })()}
                       </div>
 
-                      <div className="flex items-center gap-1 rounded-xl bg-surface-cool p-1 shrink-0">
+                      <div
+                        style={{ borderRadius: 'var(--qr-btn-radius, 12px)' }}
+                        className="flex items-center gap-1 bg-surface-cool p-1 shrink-0"
+                      >
                         <button
                           onClick={() =>
                             updateQuantity(item.cartItemId, item.quantity - 1)
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-primary-50 hover:text-primary"
+                          style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                          className="flex h-8 w-8 items-center justify-center text-text-secondary hover:bg-primary-50 hover:text-primary"
                         >
                           {item.quantity === 1 ? (
                             <HiTrash size={14} className="text-danger" />
@@ -356,7 +373,8 @@ export default function Cart() {
                           onClick={() =>
                             updateQuantity(item.cartItemId, item.quantity + 1)
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-primary-50 hover:text-primary"
+                          style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                          className="flex h-8 w-8 items-center justify-center text-text-secondary hover:bg-primary-50 hover:text-primary"
                         >
                           <HiPlus size={14} />
                         </button>
@@ -370,7 +388,8 @@ export default function Cart() {
                         value={item.cookingNote || item.specialInstructions || ''}
                         onChange={(e) => updateItemNote(item.cartItemId, e.target.value)}
                         placeholder="Cooking Note (e.g., Extra spicy, No onions)..."
-                        className="w-full rounded-xl border border-border bg-surface-cool px-3 py-1.5 text-xs outline-none focus:border-primary placeholder:text-text-light"
+                        style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                        className="w-full border border-border bg-surface-cool px-3 py-1.5 text-xs outline-none focus:border-primary placeholder:text-text-light"
                       />
                     </div>
                   </motion.div>
@@ -378,7 +397,10 @@ export default function Cart() {
               </AnimatePresence>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
+            <div
+              style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+              className="mt-6 border border-border bg-surface p-4"
+            >
               <h3 className="mb-3 text-sm font-semibold text-text">Apply Coupon</h3>
               {appliedCoupon ? (
                 <div className="flex items-center justify-between gap-3">
@@ -389,7 +411,8 @@ export default function Cart() {
                   <button
                     type="button"
                     onClick={handleRemoveCoupon}
-                    className="shrink-0 rounded-lg border border-border px-3 py-2 text-sm font-medium text-text-secondary hover:bg-surface-cool"
+                    style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                    className="shrink-0 border border-border px-3 py-2 text-sm font-medium text-text-secondary hover:bg-surface-cool"
                   >
                     Remove
                   </button>
@@ -401,13 +424,15 @@ export default function Cart() {
                     value={couponCode}
                     onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
                     placeholder="Enter coupon code"
-                    className="min-w-0 flex-1 rounded-xl border border-border bg-surface-cool px-4 py-3 text-sm uppercase outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
+                    style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                    className="min-w-0 flex-1 border border-border bg-surface-cool px-4 py-3 text-sm uppercase outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
                   />
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
                     disabled={validatingCoupon || !couponCode.trim()}
-                    className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                    style={actionButtonStyle}
+                    className="px-4 py-3 text-sm font-semibold disabled:opacity-60"
                   >
                     {validatingCoupon ? 'Checking...' : 'Apply'}
                   </button>
@@ -434,7 +459,10 @@ export default function Cart() {
             {finalTotal < 0 && (
               <span className="text-base font-bold text-primary">{finalTotal}</span>
             )}
-            <div className="mt-6 rounded-2xl bg-surface p-4 border border-border">
+            <div
+              style={{ borderRadius: 'var(--qr-radius, 16px)' }}
+              className="mt-6 bg-surface p-4 border border-border"
+            >
               <h3 className="mb-3 text-sm font-semibold text-text">
                 Your Details{' '}
                 {/* <span className="font-normal text-text-light">
@@ -447,14 +475,16 @@ export default function Cart() {
                   placeholder="Your name (optional)"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-surface-cool px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                  className="w-full border border-border bg-surface-cool px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
                 <input
                   type="tel"
                   placeholder="Phone number"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-surface-cool px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                  className="w-full border border-border bg-surface-cool px-4 py-3 text-sm outline-none placeholder:text-text-light focus:border-primary focus:ring-2 focus:ring-primary/10"
                 />
                 {(vatNo || gstNo) && (
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60 text-[11px]">
@@ -535,7 +565,8 @@ export default function Cart() {
                 whileTap={{ scale: 0.97 }}
                 onClick={handlePlaceOrder}
                 disabled={placing}
-                className="w-full rounded-2xl bg-primary py-4 text-base font-bold text-white shadow-lg shadow-primary/25 active:bg-primary-dark disabled:opacity-60"
+                style={actionButtonStyle}
+                className="w-full py-4 text-base font-bold shadow-lg shadow-primary/25 disabled:opacity-60"
               >
                 {placing ? (
                   <span className="flex items-center justify-center gap-2">

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   HiOutlineSearch,
-  HiOutlineBell,
   HiOutlineClock,
   HiOutlineShoppingBag,
   HiPlus,
@@ -13,13 +12,83 @@ import {
   mergeClassicConfig,
   resolveAssetUrl,
 } from '../../utils/designTheme';
+import { formatCurrency } from '../../utils/formatCurrency';
 import { SAMPLE_CATEGORIES } from './sampleMenu';
+
+function DietaryBadge({ isVeg, className = '' }) {
+  const color = isVeg ? '#0A8A3E' : '#C62828';
+  return (
+    <span
+      style={{ borderColor: color }}
+      className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border-[1.5px] bg-white ${className}`.trim()}
+      title={isVeg ? 'Veg' : 'Non-Veg'}
+    >
+      <span
+        style={{ backgroundColor: color }}
+        className="h-1.5 w-1.5 rounded-full"
+      />
+    </span>
+  );
+}
+
+function AddControl({ qty, onAdd, onRemove, addStyle, stepperStyle, compact = false, className = '' }) {
+  if (qty === 0) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        style={addStyle}
+        className={`inline-flex shrink-0 items-center border font-bold uppercase transition hover:opacity-90 ${
+          compact
+            ? 'h-7 px-3 text-[11px] tracking-[0.06em]'
+            : 'h-9 px-5 text-[12px] tracking-[0.08em]'
+        } ${className}`.trim()}
+      >
+        Add
+      </button>
+    );
+  }
+  const iconSize = compact ? 11 : 14;
+  const btnCls = compact ? 'h-5 w-5' : 'h-7 w-7';
+  return (
+    <div
+      style={stepperStyle}
+      className={`inline-flex shrink-0 items-center px-1 text-white ${
+        compact ? 'h-7 gap-0.5' : 'h-9 gap-1'
+      } ${className}`.trim()}
+    >
+      <button
+        type="button"
+        onClick={onRemove}
+        className={`flex ${btnCls} items-center justify-center rounded-full hover:bg-black/15`}
+      >
+        <HiMinus size={iconSize} />
+      </button>
+      <span
+        className={`text-center font-bold ${
+          compact ? 'min-w-[16px] text-xs' : 'min-w-[20px] text-sm'
+        }`}
+      >
+        {qty}
+      </span>
+      <button
+        type="button"
+        onClick={onAdd}
+        className={`flex ${btnCls} items-center justify-center rounded-full hover:bg-black/15`}
+      >
+        <HiPlus size={iconSize} />
+      </button>
+    </div>
+  );
+}
 
 export default function ArtisanMenuTheme({ config, restaurant, viewport = 'mobile' }) {
   const safeConfig = useMemo(() => mergeClassicConfig(config), [config]);
   const cssVars = useMemo(() => buildClassicCssVars(safeConfig), [safeConfig]);
   const { layout, shape, branding } = safeConfig;
+  const isGrid = layout.itemViewMode === 'grid';
   const isPill = shape.buttonStyle === 'pill';
+  const isOutline = shape.buttonStyle === 'outline';
   const buttonRadius = isPill ? '9999px' : 'var(--qr-radius-sm)';
 
   const [activeCategory, setActiveCategory] = useState(SAMPLE_CATEGORIES[0]._id);
@@ -71,14 +140,9 @@ export default function ArtisanMenuTheme({ config, restaurant, viewport = 'mobil
         layout.showBanner ? 'top-4' : 'top-8'
       }`}
     >
-      {[HiOutlineBell, HiOutlineClock].map((Icon, i) => (
-        <span
-          key={i}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur"
-        >
-          <Icon size={17} />
-        </span>
-      ))}
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur">
+        <HiOutlineClock size={17} />
+      </span>
     </div>
   );
 
@@ -235,94 +299,162 @@ export default function ArtisanMenuTheme({ config, restaurant, viewport = 'mobil
                     {cat.items.length} items
                   </span>
                 </div>
-                {cat.items.map((item) => {
-                  const qty = cart[item._id] || 0;
-                  const floating =
-                    'absolute -bottom-3.5 left-1/2 -translate-x-1/2 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.18)]';
-                  return (
-                    <article
-                      key={item._id}
-                      style={{ borderColor: 'var(--qr-border)' }}
-                      className="flex gap-4 border-b py-5 last:border-b-0"
-                    >
-                      <div className="min-w-0 flex-1">
-                        {layout.showDietaryBadges && (
-                          <span
-                            style={{ borderColor: item.isVeg ? '#0A8A3E' : '#C62828' }}
-                            className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border-[1.5px] bg-white"
-                          >
-                            <span
-                              style={{ backgroundColor: item.isVeg ? '#0A8A3E' : '#C62828' }}
-                              className="h-1.5 w-1.5 rounded-full"
-                            />
-                          </span>
-                        )}
-                        <h3
-                          style={{ fontFamily: 'var(--qr-font-display)' }}
-                          className="mt-2 text-[1.14rem] font-medium leading-snug"
-                        >
-                          {item.name}
-                        </h3>
-                        <p className="mt-1 text-[15px] font-semibold">₹{item.price}</p>
-                        {layout.showDescriptions && (
-                          <p
-                            style={{ color: 'var(--qr-text-muted)' }}
-                            className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed"
-                          >
-                            {item.description}
-                          </p>
-                        )}
-                      </div>
-                      <div className="relative mb-3 h-[116px] w-[116px] shrink-0">
-                        <div
+                <div className={isGrid ? 'grid grid-cols-2 gap-3 pt-3' : ''}>
+                  {cat.items.map((item) => {
+                    const qty = cart[item._id] || 0;
+                    const floating =
+                      'absolute -bottom-3.5 left-1/2 -translate-x-1/2 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.18)]';
+                    const addButtonStyle = {
+                      backgroundColor: 'var(--qr-surface)',
+                      color: 'var(--qr-primary)',
+                      borderColor: isOutline
+                        ? 'var(--qr-primary)'
+                        : 'var(--qr-border)',
+                      borderRadius: buttonRadius,
+                    };
+                    const stepperStyle = {
+                      backgroundColor: 'var(--qr-primary)',
+                      borderRadius: buttonRadius,
+                    };
+
+                    if (isGrid) {
+                      return (
+                        <article
+                          key={item._id}
                           style={{
-                            backgroundColor: item.tint,
-                            borderRadius: 'var(--qr-radius-sm)',
+                            backgroundColor: 'var(--qr-surface)',
+                            borderColor: 'var(--qr-border)',
+                            borderRadius: 'var(--qr-radius)',
                           }}
-                          className="flex h-full w-full items-center justify-center text-4xl shadow-[0_8px_20px_-10px_rgba(0,0,0,0.35)]"
+                          className="flex flex-col justify-between border p-2.5 shadow-[0_10px_24px_-18px_rgba(60,40,20,0.35)] transition"
                         >
-                          {item.emoji}
-                        </div>
-                        {qty === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => updateCart(item._id, 1)}
-                            style={{
-                              backgroundColor: 'var(--qr-surface)',
-                              color: 'var(--qr-primary)',
-                              borderColor: 'var(--qr-border)',
-                              borderRadius: buttonRadius,
-                            }}
-                            className={`${floating} inline-flex h-9 items-center border px-5 text-[12px] font-bold uppercase tracking-[0.08em]`}
-                          >
-                            Add
-                          </button>
-                        ) : (
-                          <div
-                            style={{ backgroundColor: 'var(--qr-primary)', borderRadius: buttonRadius }}
-                            className={`${floating} inline-flex h-9 items-center gap-1 px-1 text-white`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => updateCart(item._id, -1)}
-                              className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-black/15"
+                          <div>
+                            <div
+                              style={{
+                                backgroundColor: item.tint,
+                                borderRadius: 'var(--qr-radius-sm)',
+                              }}
+                              className="relative flex h-24 w-full items-center justify-center text-4xl shadow-[0_6px_16px_-10px_rgba(0,0,0,0.28)]"
                             >
-                              <HiMinus size={14} />
-                            </button>
-                            <span className="min-w-[20px] text-center text-sm font-bold">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={() => updateCart(item._id, 1)}
-                              className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-black/15"
+                              {item.emoji}
+                              {layout.showDietaryBadges && (
+                                <DietaryBadge
+                                  isVeg={item.isVeg}
+                                  className="absolute left-2 top-2 shadow-xs"
+                                />
+                              )}
+                            </div>
+
+                            <h3
+                              style={{ fontFamily: 'var(--qr-font-display)' }}
+                              className="mt-2.5 line-clamp-2 text-[0.98rem] font-medium leading-snug"
                             >
-                              <HiPlus size={14} />
-                            </button>
+                              {item.name}
+                            </h3>
+                            {layout.showDescriptions && (
+                              <p
+                                style={{ color: 'var(--qr-text-muted)' }}
+                                className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed"
+                              >
+                                {item.description}
+                              </p>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
+
+                          <div
+                            style={{ borderColor: 'var(--qr-border)' }}
+                            className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-dashed pt-2.5"
+                          >
+                            <div>
+                              <p className="text-[13.5px] font-semibold tabular-nums">
+                                {formatCurrency(item.price)}
+                              </p>
+                              {item.prepTime > 0 && (
+                                <span
+                                  style={{ color: 'var(--qr-text-muted)' }}
+                                  className="mt-0.5 inline-flex items-center gap-0.5 text-[10px]"
+                                >
+                                  <HiOutlineClock size={10} />
+                                  {item.prepTime}m
+                                </span>
+                              )}
+                            </div>
+
+                            <AddControl
+                              qty={qty}
+                              onAdd={() => updateCart(item._id, 1)}
+                              onRemove={() => updateCart(item._id, -1)}
+                              addStyle={addButtonStyle}
+                              stepperStyle={stepperStyle}
+                              compact
+                            />
+                          </div>
+                        </article>
+                      );
+                    }
+
+                    return (
+                      <article
+                        key={item._id}
+                        style={{ borderColor: 'var(--qr-border)' }}
+                        className="flex gap-4 border-b py-5 last:border-b-0"
+                      >
+                        <div className="min-w-0 flex-1">
+                          {layout.showDietaryBadges && (
+                            <DietaryBadge isVeg={item.isVeg} />
+                          )}
+                          <h3
+                            style={{ fontFamily: 'var(--qr-font-display)' }}
+                            className="mt-2 line-clamp-2 text-[1.14rem] font-medium leading-snug"
+                          >
+                            {item.name}
+                          </h3>
+                          <div className="mt-1 flex items-baseline gap-2">
+                            <p className="text-[15px] font-semibold tabular-nums">
+                              {formatCurrency(item.price)}
+                            </p>
+                            {item.prepTime > 0 && (
+                              <span
+                                style={{ color: 'var(--qr-text-muted)' }}
+                                className="inline-flex items-center gap-0.5 text-xs"
+                              >
+                                <HiOutlineClock size={11} />
+                                {item.prepTime}m
+                              </span>
+                            )}
+                          </div>
+                          {layout.showDescriptions && (
+                            <p
+                              style={{ color: 'var(--qr-text-muted)' }}
+                              className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed"
+                            >
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                        <div className="relative mb-3 h-[116px] w-[116px] shrink-0">
+                          <div
+                            style={{
+                              backgroundColor: item.tint,
+                              borderRadius: 'var(--qr-radius-sm)',
+                            }}
+                            className="flex h-full w-full items-center justify-center text-4xl shadow-[0_8px_20px_-10px_rgba(0,0,0,0.35)]"
+                          >
+                            {item.emoji}
+                          </div>
+                          <AddControl
+                            qty={qty}
+                            onAdd={() => updateCart(item._id, 1)}
+                            onRemove={() => updateCart(item._id, -1)}
+                            addStyle={addButtonStyle}
+                            stepperStyle={stepperStyle}
+                            className={floating}
+                          />
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </section>
             ))}
         </div>
@@ -341,8 +473,8 @@ export default function ArtisanMenuTheme({ config, restaurant, viewport = 'mobil
               <HiOutlineShoppingBag size={18} />
               {cartSummary.count} {cartSummary.count === 1 ? 'item' : 'items'}
             </span>
-            <span className="text-sm font-bold">
-              ₹{cartSummary.total.toFixed(0)} · View Cart →
+            <span className="text-sm font-bold tabular-nums">
+              {formatCurrency(cartSummary.total)} · View Cart →
             </span>
           </div>
         </div>

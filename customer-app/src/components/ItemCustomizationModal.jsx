@@ -4,8 +4,13 @@ import { HiX, HiPlus, HiMinus } from 'react-icons/hi';
 import { SPICE_EMOJI_FALLBACK, ADD_ON_EMOJI_FALLBACK } from '../utils/customizationPresets';
 import { getMenuItemSalePrice, getMenuItemDiscountLabel } from '../utils/menuItemPricing';
 import { roundTo3, formatCurrency } from '../utils/formatCurrency';
+import { useStoreTheme } from '../contexts/StoreThemeContext';
+import { getButtonStyleProps } from '../utils/designTheme';
 
-export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
+export default function ItemCustomizationModal({ item, buttonStyle, onClose, onConfirm }) {
+  const { design } = useStoreTheme();
+  const resolvedButtonStyle = buttonStyle || design?.classicConfig?.shape?.buttonStyle;
+  const actionButtonStyle = getButtonStyleProps(resolvedButtonStyle);
   const customization = item.customization || {};
   const spiceLevels = customization.spiceLevels || [];
   const addOns = customization.addOns || [];
@@ -68,7 +73,13 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-surface p-4 sm:rounded-2xl"
+          style={{
+            borderTopLeftRadius: 'var(--qr-radius, 16px)',
+            borderTopRightRadius: 'var(--qr-radius, 16px)',
+            borderBottomLeftRadius: 'var(--qr-radius, 16px)',
+            borderBottomRightRadius: 'var(--qr-radius, 16px)',
+          }}
+          className="max-h-[85vh] w-full max-w-lg overflow-y-auto bg-surface p-4"
         >
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
@@ -83,7 +94,8 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
             </div>
             <button
               onClick={onClose}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-surface-cool text-text-secondary"
+              style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-surface-cool text-text-secondary"
             >
               <HiX size={16} />
             </button>
@@ -100,7 +112,8 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
                       key={level.name}
                       type="button"
                       onClick={() => setSpiceLevel(active ? null : level)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+                      className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition ${
                         active
                           ? 'border-primary bg-primary text-white'
                           : 'border-border bg-surface-cool text-text-secondary'
@@ -126,7 +139,8 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
                       key={addOn.name}
                       type="button"
                       onClick={() => toggleAddOn(addOn)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      style={{ borderRadius: 'var(--qr-btn-radius, 9999px)' }}
+                      className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition ${
                         active
                           ? 'border-primary bg-primary text-white'
                           : 'border-border bg-surface-cool text-text-secondary'
@@ -153,24 +167,30 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
                 value={cookingNote}
                 onChange={(e) => setCookingNote(e.target.value)}
                 placeholder="e.g., Extra spicy, No onions, sauce on side"
-                className="w-full rounded-xl border border-border bg-surface-cool px-3 py-2.5 text-sm outline-none placeholder:text-text-light focus:border-primary"
+                style={{ borderRadius: 'var(--qr-radius-sm, 12px)' }}
+                className="w-full border border-border bg-surface-cool px-3 py-2.5 text-sm outline-none placeholder:text-text-light focus:border-primary"
               />
             </div>
           )}
 
           <div className="mb-4 flex items-center justify-between">
             <p className="text-sm font-medium text-text">Quantity</p>
-            <div className="flex items-center gap-1 rounded-xl bg-surface-cool p-1">
+            <div
+              style={{ borderRadius: 'var(--qr-btn-radius, 12px)' }}
+              className="flex items-center gap-1 bg-surface-cool p-1"
+            >
               <button
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-primary-50 hover:text-primary"
+                style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                className="flex h-8 w-8 items-center justify-center text-text-secondary hover:bg-primary-50 hover:text-primary"
               >
                 <HiMinus size={14} />
               </button>
               <span className="min-w-[24px] text-center text-sm font-bold text-text">{quantity}</span>
               <button
                 onClick={() => setQuantity((q) => q + 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-primary-50 hover:text-primary"
+                style={{ borderRadius: 'var(--qr-btn-radius, 8px)' }}
+                className="flex h-8 w-8 items-center justify-center text-text-secondary hover:bg-primary-50 hover:text-primary"
               >
                 <HiPlus size={14} />
               </button>
@@ -179,7 +199,8 @@ export default function ItemCustomizationModal({ item, onClose, onConfirm }) {
 
           <button
             onClick={handleConfirm}
-            className="w-full rounded-2xl bg-primary py-3 text-sm font-bold text-white shadow-lg shadow-primary/25 active:bg-primary-dark"
+            style={actionButtonStyle}
+            className="w-full py-3 text-sm font-bold shadow-lg shadow-primary/25 transition active:opacity-90"
           >
             Add to Cart • {formatCurrency(unitPrice * quantity)}
           </button>

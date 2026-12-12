@@ -2,15 +2,18 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function useSubscription() {
   const { user, subscription } = useAuth();
+  const isSuperAdmin = user?.role === 'super_admin';
+  const showOnlyMenuItems = !isSuperAdmin && Boolean(subscription?.showOnlyMenuItems);
 
-  // super_admin and org_admin see everything
-  if (user?.role === 'super_admin' || user?.role === 'org_admin') {
+  // super_admin and org_admin see tables/customer data; menu-only mode still hides ordering for org_admin.
+  if (isSuperAdmin || user?.role === 'org_admin') {
     return {
       hasTables: true,
       maxTables: 999999,
       hasCustomerData: true,
       customerDataIncluded: true,
-      planName: user?.role === 'super_admin' ? 'Super Admin' : 'Org Admin',
+      showOnlyMenuItems,
+      planName: isSuperAdmin ? 'Super Admin' : (subscription?.name || 'Org Admin'),
     };
   }
 
@@ -19,6 +22,7 @@ export default function useSubscription() {
     maxTables: subscription?.maxTables || 0,
     hasCustomerData: subscription?.customerDataAccess !== 'none',
     customerDataIncluded: subscription?.customerDataAccess === 'included',
+    showOnlyMenuItems,
     planName: subscription?.name || 'No Plan',
   };
 }

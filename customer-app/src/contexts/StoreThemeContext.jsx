@@ -1,11 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useMatch } from 'react-router-dom';
 import designService from '../services/designService';
 import { useCart } from './CartContext';
 import { buildClassicCssVars, mergeClassicConfig } from '../utils/designTheme';
 
 const CACHE_PREFIX = 'storeDesign:';
-const StoreThemeContext = createContext({ setThemeRestaurantId: () => {} });
+const StoreThemeContext = createContext({
+  design: null,
+  setThemeRestaurantId: () => {},
+  syncDesign: () => {},
+});
 
 function readCache(restaurantId) {
   if (!restaurantId) return null;
@@ -30,6 +34,17 @@ export function StoreThemeProvider({ children }) {
   const [fetched, setFetched] = useState({ id: '', design: null });
   const design = fetched.id === restaurantId ? fetched.design : readCache(restaurantId);
 
+  const syncDesign = useCallback((id, data) => {
+    if (!id || !data) return null;
+    const next = {
+      activeTheme: data.activeTheme || 'classic',
+      classicConfig: mergeClassicConfig(data.classicConfig),
+    };
+    localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(next));
+    setFetched({ id, design: next });
+    return next;
+  }, []);
+
   useEffect(() => {
     if (!restaurantId) return undefined;
     let active = true;
@@ -38,12 +53,7 @@ export function StoreThemeProvider({ children }) {
       .then((res) => {
         const data = res.data?.data;
         if (!active || !data) return;
-        const next = {
-          activeTheme: data.activeTheme || 'classic',
-          classicConfig: mergeClassicConfig(data.classicConfig),
-        };
-        localStorage.setItem(CACHE_PREFIX + restaurantId, JSON.stringify(next));
-        setFetched({ id: restaurantId, design: next });
+        syncDesign(restaurantId, data);
       })
       .catch(() => {
         // keep cached/default colours when the design can't be fetched
@@ -51,12 +61,21 @@ export function StoreThemeProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [restaurantId]);
+  }, [restaurantId, syncDesign]);
 
-  const cssVars = useMemo(
-    () => (design ? buildClassicCssVars(design.classicConfig) : null),
-    [design],
-  );
+  const cssVars = useMemo(() => {
+    if (!design) return null;
+    const vars = buildClassicCssVars(design.classicConfig);
+    if ((design.activeTheme || 'classic') === 'classic') {
+      const rubikStack = '"Rubik", system-ui, -apple-system, sans-serif';
+      return {
+        ...vars,
+        '--qr-font': rubikStack,
+        '--font-sans': rubikStack,
+      };
+    }
+    return vars;
+  }, [design]);
 
   useEffect(() => {
     if (!cssVars) return undefined;
@@ -72,8 +91,8 @@ export function StoreThemeProvider({ children }) {
   }, [cssVars]);
 
   const value = useMemo(
-    () => ({ design, setThemeRestaurantId }),
-    [design],
+    () => ({ design, setThemeRestaurantId, syncDesign }),
+    [design, syncDesign],
   );
 
   return <StoreThemeContext.Provider value={value}>{children}</StoreThemeContext.Provider>;

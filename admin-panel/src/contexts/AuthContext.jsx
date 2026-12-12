@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
   };
 
   const fetchOrgData = async (userData) => {
-    if (!userData?.organizationId) return;
+    if (!userData?.organizationId || !['super_admin', 'org_admin'].includes(userData?.role)) return;
     try {
       const res = await organizationService.getOne(userData.organizationId);
       const org = res.data.data;
@@ -55,15 +55,27 @@ export function AuthProvider({ children }) {
       const res = await restaurantService.getOne(userData.restaurantId);
       const rest = res.data.data;
       setRestaurant(rest);
-      // If no org subscription yet, try to get it from the restaurant's org
-      if (!subscription && rest.organizationId) {
+      // Use the populated organization & subscriptionPlan returned on the restaurant when available.
+      if (rest.organizationId && typeof rest.organizationId === 'object') {
+        setOrganization(rest.organizationId);
+        if (rest.organizationId.subscriptionPlan) {
+          setSubscription(rest.organizationId.subscriptionPlan);
+          return;
+        }
+      }
+      if (
+        rest.organizationId &&
+        ['super_admin', 'org_admin'].includes(userData?.role)
+      ) {
         const orgId = rest.organizationId?._id || rest.organizationId;
         try {
           const orgRes = await organizationService.getOne(orgId);
           const org = orgRes.data.data;
           setOrganization(org);
           setSubscription(org.subscriptionPlan || null);
-        } catch {}
+        } catch {
+          // ignore
+        }
       }
     } catch {
       // silently fail - subscription data is optional
@@ -71,20 +83,25 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    const savedUser = localStorage.getItem('user');
-    if (token && savedUser) {
-      try {
-        const parsed = JSON.parse(savedUser);
-        setUser(parsed);
-        fetchNotificationSettings(parsed);
-        fetchOrgData(parsed);
-        fetchRestaurantData(parsed);
-      } catch {
-        localStorage.clear();
+    const initAuth = async () => {
+      const token = localStorage.getItem('accessToken');
+      const savedUser = localStorage.getItem('user');
+      if (token && savedUser) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          setUser(parsed);
+          await Promise.all([
+            fetchNotificationSettings(parsed),
+            fetchOrgData(parsed),
+            fetchRestaurantData(parsed),
+          ]);
+        } catch {
+          localStorage.clear();
+        }
       }
-    }
-    setLoading(false);
+      setLoading(false);
+    };
+    initAuth();
   }, []);
 
   const login = async (email, password) => {

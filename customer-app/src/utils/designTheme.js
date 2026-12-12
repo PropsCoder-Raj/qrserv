@@ -75,7 +75,21 @@ function mixHex(hexA, hexB, amount) {
   return `#${channel(0)}${channel(2)}${channel(4)}`;
 }
 
+const VALID_BUTTON_STYLES = new Set(['filled', 'outline', 'pill']);
+
 export function mergeClassicConfig(partial) {
+  const fontFamily =
+    typeof partial?.typography?.fontFamily === 'string' &&
+    partial.typography.fontFamily.trim()
+      ? partial.typography.fontFamily.trim()
+      : DEFAULT_CLASSIC_CONFIG.typography.fontFamily;
+  const borderRadius = BORDER_RADIUS_MAP[partial?.shape?.borderRadius]
+    ? partial.shape.borderRadius
+    : DEFAULT_CLASSIC_CONFIG.shape.borderRadius;
+  const buttonStyle = VALID_BUTTON_STYLES.has(partial?.shape?.buttonStyle)
+    ? partial.shape.buttonStyle
+    : DEFAULT_CLASSIC_CONFIG.shape.buttonStyle;
+
   return {
     colors: {
       ...DEFAULT_CLASSIC_CONFIG.colors,
@@ -84,10 +98,13 @@ export function mergeClassicConfig(partial) {
     typography: {
       ...DEFAULT_CLASSIC_CONFIG.typography,
       ...(partial?.typography || {}),
+      fontFamily,
     },
     shape: {
       ...DEFAULT_CLASSIC_CONFIG.shape,
       ...(partial?.shape || {}),
+      borderRadius,
+      buttonStyle,
     },
     layout: {
       ...DEFAULT_CLASSIC_CONFIG.layout,
@@ -105,6 +122,7 @@ export function buildClassicCssVars(config) {
   const radius =
     BORDER_RADIUS_MAP[merged.shape.borderRadius] || BORDER_RADIUS_MAP.soft;
   const isPill = merged.shape.buttonStyle === 'pill';
+  const fontStack = `"${merged.typography.fontFamily}", system-ui, -apple-system, sans-serif`;
 
   return {
     '--qr-primary': merged.colors.primary,
@@ -121,7 +139,8 @@ export function buildClassicCssVars(config) {
     '--qr-text': merged.colors.textPrimary,
     '--qr-text-muted': merged.colors.textMuted,
     '--qr-border': hexToRgba(merged.colors.textMuted, 0.18),
-    '--qr-font': `"${merged.typography.fontFamily}", system-ui, -apple-system, sans-serif`,
+    '--qr-font': fontStack,
+    '--font-sans': fontStack,
     '--qr-radius': radius.px,
     '--qr-radius-sm': radius.smPx,
     '--qr-btn-radius': isPill ? '9999px' : radius.smPx,
@@ -140,6 +159,23 @@ export function buildClassicCssVars(config) {
     '--color-text-secondary': merged.colors.textMuted,
     '--color-text-light': mixHex(merged.colors.textMuted, merged.colors.background, 0.3),
     '--color-border': hexToRgba(merged.colors.textMuted, 0.18),
+  };
+}
+
+export function getButtonStyleProps(buttonStyle) {
+  if (buttonStyle === 'outline') {
+    return {
+      backgroundColor: 'transparent',
+      color: 'var(--qr-primary, var(--color-primary))',
+      border: '1.5px solid var(--qr-primary, var(--color-primary))',
+      borderRadius: 'var(--qr-btn-radius, 8px)',
+    };
+  }
+  return {
+    backgroundColor: 'var(--qr-primary, var(--color-primary))',
+    color: '#FFFFFF',
+    border: '1.5px solid var(--qr-primary, var(--color-primary))',
+    borderRadius: 'var(--qr-btn-radius, 8px)',
   };
 }
 

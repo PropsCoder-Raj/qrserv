@@ -487,7 +487,7 @@ export default function DesignStudio() {
               <HiOutlineDeviceMobile size={15} />
               Mobile
             </button>
-            <button
+            {/* <button
               type="button"
               onClick={() => setViewport('desktop')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
@@ -498,7 +498,7 @@ export default function DesignStudio() {
             >
               <HiOutlineDesktopComputer size={15} />
               Desktop
-            </button>
+            </button> */}
           </div>
 
           <button
@@ -682,7 +682,7 @@ export default function DesignStudio() {
               </AccordionSection>
 
               {/* 3. Typography & Shape */}
-              <AccordionSection
+              {/* <AccordionSection
                 title="Typography & Shape"
                 icon={HiOutlineSparkles}
                 isOpen={openSections.typography}
@@ -769,7 +769,7 @@ export default function DesignStudio() {
                     })}
                   </div>
                 </div>
-              </AccordionSection>
+              </AccordionSection> */}
 
               {/* 4. Header & Layout Options */}
               <AccordionSection
