@@ -5,6 +5,10 @@ import { ApiProperty } from '@nestjs/swagger';
 export enum StoreTheme {
   CLASSIC = 'classic',
   ARTISAN = 'artisan',
+  ROASTERY = 'roastery',
+  NOIR = 'noir',
+  SUNDAE = 'sundae',
+  SPEAKEASY = 'speakeasy',
 }
 
 export enum DesignFontFamily {

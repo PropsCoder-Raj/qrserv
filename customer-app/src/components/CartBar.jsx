@@ -8,6 +8,10 @@ export default function CartBar({ buttonStyle, decimals = 2, variant = 'default'
   const { totalItems, grandTotal, showOnlyMenuItems } = useCart();
   const navigate = useNavigate();
   const isClassic = variant === 'classic';
+  const isRoastery = variant === 'roastery';
+  const isNoir = variant === 'noir';
+  const isSpeakeasy = variant === 'speakeasy';
+  const isDarkLuxe = isNoir || isSpeakeasy;
 
   if (showOnlyMenuItems) return null;
 
@@ -28,26 +32,58 @@ export default function CartBar({ buttonStyle, decimals = 2, variant = 'default'
             type="button"
             onClick={() => navigate('/cart')}
             style={{
-              backgroundColor: 'var(--qr-primary, var(--color-primary))',
+              backgroundColor: isSpeakeasy
+                ? 'var(--qr-secondary)'
+                : isNoir
+                  ? 'var(--qr-surface)'
+                  : 'var(--qr-primary, var(--color-primary))',
               borderRadius:
                 buttonStyle === 'pill'
                   ? '9999px'
-                  : 'var(--qr-radius, 16px)',
+                  : isRoastery
+                    ? '6px'
+                    : isDarkLuxe
+                      ? '4px'
+                      : 'var(--qr-radius, 16px)',
+              ...(isRoastery
+                ? {
+                    borderColor: 'var(--qr-text)',
+                    boxShadow: '4px 4px 0 var(--qr-text)',
+                  }
+                : isDarkLuxe
+                  ? {
+                      borderColor: 'var(--qr-primary)',
+                      color: 'var(--qr-text)',
+                    }
+                  : {}),
             }}
-            className={`mx-auto flex w-full items-center justify-between text-white ${
+            className={`mx-auto flex w-full items-center justify-between ${
+              isDarkLuxe ? '' : 'text-white'
+            } ${
               isClassic
                 ? 'max-w-4xl px-4 py-3 shadow-lg'
-                : 'max-w-lg px-5 py-4 shadow-xl'
+                : isRoastery
+                  ? 'max-w-lg border-2 px-4 py-3.5'
+                  : isDarkLuxe
+                    ? 'max-w-lg border px-4 py-3.5 shadow-2xl'
+                    : 'max-w-lg px-5 py-4 shadow-xl'
             }`}
           >
             <div className={`flex items-center ${isClassic ? 'gap-2.5' : 'gap-3'}`}>
               <div className="relative">
-                <HiOutlineShoppingBag size={isClassic ? 18 : 22} className="text-white" />
+                <HiOutlineShoppingBag
+                  size={isClassic ? 18 : 22}
+                  style={isDarkLuxe ? { color: 'var(--qr-primary)' } : undefined}
+                  className={isDarkLuxe ? '' : 'text-white'}
+                />
                 <span
                   style={{
-                    backgroundColor: 'var(--qr-secondary, var(--color-accent))',
+                    backgroundColor: isDarkLuxe
+                      ? 'var(--qr-primary)'
+                      : 'var(--qr-secondary, var(--color-accent))',
+                    color: isDarkLuxe ? '#0C0C0B' : '#FFFFFF',
                   }}
-                  className={`absolute -right-1.5 -top-1.5 flex items-center justify-center rounded-full font-bold text-white ${
+                  className={`absolute -right-1.5 -top-1.5 flex items-center justify-center rounded-full font-bold ${
                     isClassic ? 'h-4 w-4 text-[9px]' : 'h-5 w-5 text-[10px]'
                   }`}
                 >
@@ -56,21 +92,34 @@ export default function CartBar({ buttonStyle, decimals = 2, variant = 'default'
               </div>
               <span
                 className={`font-medium ${
-                  isClassic ? 'text-xs text-white/90' : 'text-sm text-white/85'
+                  isClassic
+                    ? 'text-xs text-white/90'
+                    : isDarkLuxe
+                      ? 'text-xs uppercase tracking-wider'
+                      : 'text-sm text-white/85'
                 }`}
               >
                 {totalItems} {totalItems === 1 ? 'item' : 'items'}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className={`font-bold text-white ${isClassic ? 'text-sm' : 'text-base'}`}>
+            <div
+              style={isDarkLuxe ? { color: 'var(--qr-primary)' } : undefined}
+              className="flex items-center gap-2"
+            >
+              <span
+                className={`font-bold ${isDarkLuxe ? '' : 'text-white'} ${
+                  isClassic ? 'text-sm' : 'text-base'
+                }`}
+              >
                 {formatCurrency(grandTotal, decimals)}
               </span>
               <span
                 className={
                   isClassic
                     ? 'text-[11px] font-semibold text-white/90'
-                    : 'text-xs font-medium text-white/80'
+                    : isDarkLuxe
+                      ? 'text-xs font-semibold'
+                      : 'text-xs font-medium text-white/80'
                 }
               >
                 View Cart →

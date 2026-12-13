@@ -33,3 +33,20 @@ body {
 }
 
 ::-webkit-scrollbar { width: 0; height: 0; }
+
+@keyframes roastery-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-roastery-marquee {
+  animation: 32s linear infinite roastery-marquee;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

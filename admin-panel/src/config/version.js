@@ -3,16 +3,41 @@
  * Used for version tracking, release modals, and update announcements.
  */
 
-export const APP_VERSION = 'v1.1.1';
+export const APP_VERSION = 'v1.1.2';
 export const APP_NAME = 'QRServ';
-export const RELEASE_DATE = 'November 2026';
+export const RELEASE_DATE = 'December 2026';
 export const RELEASE_STORAGE_KEY = `qrserv_seen_release_${APP_VERSION}`;
 
 export const RELEASE_HISTORY = [
   {
+    version: 'v1.1.2',
+    date: 'December 2026',
+    isLatest: true,
+    summary:
+      'Introducing Design Studio — customize your customer QR storefront in real time with live themes, brand palettes, custom imagery, and one-click publishing.',
+    notes: [
+      {
+        id: 1,
+        tag: 'Design Studio',
+        tagColor: 'purple',
+        icon: 'design',
+        title: 'Introducing Design Studio — Customize Your Customer QR Storefront in Real Time',
+        description:
+          'Launched the new Design Studio with a live interactive mobile preview so restaurants can tailor their customer QR storefront look and feel before hitting Save & Publish.',
+        highlights: [
+          'Real-time split-screen studio with interactive 375px mobile preview, Published / Unsaved changes status, and Reset to Default',
+          'Theme Selector featuring Classic and the new Artisan café-style theme with cover photo, overlapping brand card, and photo-led dish cards',
+          'Brand & Colors editor with Quick Brand Presets and custom hex color pickers for primary, secondary, background, card surface, and text colors',
+          'Logo & Background Image uploads (PNG, JPEG, WebP up to 5MB) plus Header & Layout toggles (List vs. 2-Column Grid, banner, logo, dietary badges, and descriptions)',
+          'Seamless live sync of published Design Studio themes across the customer QR menu, cart, order status, and order history',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.1.1',
     date: 'November 2026',
-    isLatest: true,
+    isLatest: false,
     summary:
       'Thermal print, scanner clarity, and bold PDF typography upgrades across admin and customer receipts.',
     notes: [

@@ -62,6 +62,83 @@ export const THEME_CATALOG = [
     },
   },
   {
+    id: 'roastery',
+    name: 'Roastery',
+    description:
+      'Bold neo-brutalist café style: ink borders, offset shadows, marquee ticker and display headings.',
+    locked: false,
+    badge: 'New',
+    // Applied when the theme is picked so it starts with its intended Ember & Oak look.
+    palette: {
+      colors: {
+        primary: '#C2410C',
+        secondary: '#E3D0AE',
+        background: '#EFE7DA',
+        surface: '#FFFFFF',
+        textPrimary: '#1C1917',
+        textMuted: '#706B65',
+      },
+      shape: { borderRadius: 'soft', buttonStyle: 'filled' },
+    },
+  },
+  {
+    id: 'noir',
+    name: 'Noir',
+    description:
+      'Dark and cinematic: full-width dish posters on obsidian black with champagne gold details.',
+    locked: false,
+    badge: 'New',
+    palette: {
+      colors: {
+        primary: '#C8A45C',
+        secondary: '#1F1F1C',
+        background: '#0C0C0B',
+        surface: '#151513',
+        textPrimary: '#F3EEE3',
+        textMuted: '#97948D',
+      },
+      shape: { borderRadius: 'soft', buttonStyle: 'outline' },
+    },
+  },
+  {
+    id: 'sundae',
+    name: 'Sundae',
+    description:
+      'Playful dessert-parlor style: pastel berry cream, rounded typography, halo avatar and pill chips.',
+    locked: false,
+    badge: 'New',
+    palette: {
+      colors: {
+        primary: '#DB2777',
+        secondary: '#FBCFE8',
+        background: '#FFF7FA',
+        surface: '#FFFFFF',
+        textPrimary: '#3B1224',
+        textMuted: '#8C5A6E',
+      },
+      shape: { borderRadius: 'rounded', buttonStyle: 'pill' },
+    },
+  },
+  {
+    id: 'speakeasy',
+    name: 'Speakeasy',
+    description:
+      '1920s Art-Deco lounge: velvet emerald ground, antique brass rules, Cinzel type and framed cards.',
+    locked: false,
+    badge: 'New',
+    palette: {
+      colors: {
+        primary: '#D4A359',
+        secondary: '#132B24',
+        background: '#0E1B17',
+        surface: '#142620',
+        textPrimary: '#F4ECD8',
+        textMuted: '#A3B1AA',
+      },
+      shape: { borderRadius: 'none', buttonStyle: 'outline' },
+    },
+  },
+  {
     id: 'modern',
     name: 'Modern',
     description: 'Bold editorial hero with full-bleed visuals and floating cards.',
